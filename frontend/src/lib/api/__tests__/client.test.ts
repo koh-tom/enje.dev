@@ -31,6 +31,16 @@ describe("apiGet", () => {
     );
     expect(init.next).toEqual({ tags: ["posts"], revalidate: 3600 });
     expect(init.headers["x-frontend-secret"]).toBe("test-secret-value");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("タイムアウトで中断されたら例外", async () => {
+    fetchMock.mockRejectedValue(
+      new DOMException("The operation timed out.", "TimeoutError"),
+    );
+    await expect(
+      apiGet("/posts", z.any(), { tags: ["posts"] }),
+    ).rejects.toMatchObject({ name: "TimeoutError" });
   });
 
   it("404 は ApiError（isNotFound）になる", async () => {
@@ -64,6 +74,7 @@ describe("apiPost", () => {
     expect(init.method).toBe("POST");
     expect(init.body).toBe(JSON.stringify({ a: 1 }));
     expect(init.cache).toBe("no-store");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(init.headers["x-frontend-secret"]).toBe("test-secret-value");
     expect(init.headers).not.toHaveProperty("x-client-ip");
   });

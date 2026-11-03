@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { z } from "zod";
 import {
   type Project,
@@ -17,7 +18,8 @@ export async function getProjects(): Promise<ProjectSummary[]> {
   return data;
 }
 
-export async function getProject(slug: string): Promise<Project> {
+/** generateMetadata と本体で同じデータを取るので、1 回のレンダー内では 1 回だけ取得する */
+export const getProject = cache(async (slug: string): Promise<Project> => {
   const { data } = await apiGet(
     `/projects/${encodeURIComponent(slug)}`,
     detailSchema,
@@ -26,4 +28,4 @@ export async function getProject(slug: string): Promise<Project> {
     },
   );
   return data;
-}
+});

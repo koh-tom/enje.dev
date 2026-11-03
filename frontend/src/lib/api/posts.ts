@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { z } from "zod";
 import {
   type Paginated,
@@ -26,7 +27,8 @@ export async function getPosts(
   });
 }
 
-export async function getPost(slug: string): Promise<Post> {
+/** generateMetadata と本体で同じ記事を取るので、1 回のレンダー内では 1 回だけ取得する */
+export const getPost = cache(async (slug: string): Promise<Post> => {
   const { data } = await apiGet(
     `/posts/${encodeURIComponent(slug)}`,
     detailSchema,
@@ -35,4 +37,4 @@ export async function getPost(slug: string): Promise<Post> {
     },
   );
   return data;
-}
+});

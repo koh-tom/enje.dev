@@ -11,6 +11,12 @@ export const CACHE_TAGS = {
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
+/**
+ * Rails の応答を待つ上限（ミリ秒）。Render のコールドスタートを許しつつ、
+ * API が落ちているときにページが数分ぶら下がらないようにする
+ */
+export const API_TIMEOUT_MS = 10_000;
+
 /** API が返すエラー。404 は呼び出し側で notFound() に変換する */
 export class ApiError extends Error {
   constructor(
@@ -70,7 +76,8 @@ async function toApiError(response: Response) {
 
 /**
  * GET してレスポンスを zod で検証する。
- * ネットワーク失敗やスキーマ不一致は例外にする（ISR は失敗時に前回の結果を使い続ける）。
+ * ネットワーク失敗・タイムアウト・スキーマ不一致は例外にする（ISR は失敗時に前回の結果を使い続ける）。
+ * signal を渡すと Next.js の重複排除が外れるため、同じレンダーで複数回呼ぶ関数は React の cache() で包む。
  */
 export async function apiGet<T extends z.ZodType>(
   path: string,
@@ -80,6 +87,7 @@ export async function apiGet<T extends z.ZodType>(
   const response = await fetch(buildUrl(path, searchParams), {
     headers: { accept: "application/json", ...frontendHeaders() },
     next: { tags, revalidate },
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
   if (!response.ok) throw await toApiError(response);
   return schema.parse(await response.json());
@@ -107,6 +115,7 @@ export async function apiPost<T extends z.ZodType>(
     },
     body: JSON.stringify(body),
     cache: "no-store",
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
   if (!response.ok) throw await toApiError(response);
   const text = await response.text();

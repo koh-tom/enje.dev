@@ -1,3 +1,6 @@
+# マイナー・パッチはまとめて 1 本の PR にする。
+# メジャー更新は破壊的変更を含みうるので、グループに入れず 1 件ずつ別の PR にする
+# （1 件が CI で落ちても、ほかの更新や脆弱性修正が止まらないようにするため）。
 version: 2
 updates:
   - package-ecosystem: bun
@@ -10,7 +13,8 @@ updates:
     groups:
       frontend:
         patterns: ["*"]
-    open-pull-requests-limit: 5
+        update-types: [minor, patch]
+    open-pull-requests-limit: 10
   - package-ecosystem: bundler
     directory: /backend
     schedule:
@@ -21,8 +25,12 @@ updates:
     groups:
       backend:
         patterns: ["*"]
-    open-pull-requests-limit: 5
+        update-types: [minor, patch]
+    open-pull-requests-limit: 10
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

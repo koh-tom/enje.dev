@@ -24,6 +24,18 @@ describe("buildMetadata", () => {
     expect(meta.twitter).toMatchObject({ images: ["/images/x.png"] });
   });
 
+  it("画像を指定しなければ既定の OG 画像を付ける", () => {
+    const meta = buildMetadata({ title: "About", path: "/about" });
+    expect(meta.openGraph?.images).toEqual([{ url: "/opengraph-image" }]);
+    expect(meta.twitter).toMatchObject({ images: ["/opengraph-image"] });
+  });
+
+  it("自前の OG 画像を持つページは images を書かない", () => {
+    const meta = buildMetadata({ path: "/blog/x", ownOgImage: true });
+    expect(meta.openGraph).not.toHaveProperty("images");
+    expect(meta.twitter).not.toHaveProperty("images");
+  });
+
   it("noIndex で robots を付ける", () => {
     expect(buildMetadata({ path: "/x", noIndex: true }).robots).toEqual({
       index: false,

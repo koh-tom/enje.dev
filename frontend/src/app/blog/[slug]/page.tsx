@@ -39,6 +39,7 @@ export async function generateMetadata({
     type: "article",
     publishedTime: post.published_at,
     modifiedTime: post.updated_at,
+    ownOgImage: true,
     noIndex: post.status === "draft",
   });
 }

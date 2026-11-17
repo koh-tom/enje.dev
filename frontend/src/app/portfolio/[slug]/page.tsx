@@ -35,6 +35,7 @@ export async function generateMetadata({
     title: project.name,
     description: project.summary || `${project.name} の詳細`,
     path: `/portfolio/${project.slug}`,
+    ownOgImage: true,
     noIndex: project.status === "draft",
   });
 }

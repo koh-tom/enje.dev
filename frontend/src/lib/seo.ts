@@ -11,6 +11,14 @@ export const SITE = {
   url: env.NEXT_PUBLIC_SITE_URL,
 } as const;
 
+/**
+ * 既定の OG 画像（app/opengraph-image.tsx が生成する）。
+ * 子ページで openGraph を書くと親の画像ごと置き換わるため、毎回明示する。
+ * 設定の images はファイル規約の opengraph-image.tsx より優先されるので、
+ * 自前の opengraph-image.tsx を持つページは ownOgImage: true で images を書かない
+ */
+const DEFAULT_OG_IMAGE = "/opengraph-image";
+
 type PageMeta = {
   title?: string;
   description?: string;
@@ -20,6 +28,8 @@ type PageMeta = {
   publishedTime?: string | null;
   modifiedTime?: string | null;
   noIndex?: boolean;
+  /** 同じディレクトリに opengraph-image.tsx がある（記事・制作物の詳細） */
+  ownOgImage?: boolean;
 };
 
 /** 各ページの metadata はこれを通す。タイトルのテンプレートと canonical を揃える */
@@ -32,9 +42,11 @@ export function buildMetadata({
   publishedTime,
   modifiedTime,
   noIndex = false,
+  ownOgImage = false,
 }: PageMeta): Metadata {
   const url = `${SITE.url}${path}`;
   const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
+  const ogImage = ownOgImage ? null : (image ?? DEFAULT_OG_IMAGE);
   return {
     title: title ?? SITE.title,
     description,
@@ -47,7 +59,7 @@ export function buildMetadata({
       siteName: SITE.name,
       locale: SITE.locale,
       type,
-      ...(image ? { images: [{ url: image }] } : {}),
+      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
       ...(type === "article"
         ? {
             publishedTime: publishedTime ?? undefined,
@@ -60,7 +72,7 @@ export function buildMetadata({
       card: "summary_large_image",
       title: fullTitle,
       description,
-      ...(image ? { images: [image] } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
   };
 }

@@ -14,6 +14,14 @@ import type { Post } from "@/types/content";
 
 export const revalidate = 3600;
 
+/**
+ * ビルド時には何も生成せず、初回アクセス時に静的化して ISR でキャッシュする。
+ * 返さないと毎リクエスト動的レンダリングになり、Rails が落ちると表示できない
+ */
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
+
 type Params = Promise<{ slug: string }>;
 
 async function loadPost(slug: string): Promise<Post> {

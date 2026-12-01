@@ -238,4 +238,8 @@ GIT_AUTHOR_DATE="$d" GIT_COMMITTER_DATE="$d" git commit -m "chore: 空ファイ�
 | 2026-11-10 | `1d0c400` | ci: Dependabot のメジャー更新を別の PR に分ける |
 | 2026-11-17 | `383848b` | fix: 固定ページにも OG 画像を付ける |
 | 2026-11-18 | `2aba318` | perf: 記事と制作物の詳細ページを ISR でキャッシュする |
-| 2026-11-18 | (このコミット) | docs: コミットログを更新 |
+| 2026-11-18 | `b684200` | docs: コミットログを更新 |
+| 2026-12-01 | `e21240e` | chore: JS の依存を更新し Next.js などの脆弱性を解消 |
+| 2026-12-01 | `e8fa69e` | chore: Ruby 3.4.13 と Rails 8.1.4 に更新 |
+| 2026-12-01 | `f01b561` | ci: actions/checkout を v7、paths-filter を v4 に更新 |
+| 2026-12-01 | (このコミット) | docs: コミットログを更新 |

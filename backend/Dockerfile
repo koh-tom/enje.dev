@@ -1,7 +1,7 @@
 # syntax = docker/dockerfile:1
 
 # RUBY_VERSION は .ruby-version と合わせる
-ARG RUBY_VERSION=3.4.10
+ARG RUBY_VERSION=3.4.13
 FROM ruby:$RUBY_VERSION-slim as base
 
 # Rails app lives here

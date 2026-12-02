@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ApiError, apiGet, apiPost } from "@/lib/api/client";
+import {
+  API_BUILD_TIMEOUT_MS,
+  API_TIMEOUT_MS,
+  ApiError,
+  apiGet,
+  apiPost,
+} from "@/lib/api/client";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
@@ -41,6 +47,20 @@ describe("apiGet", () => {
     await expect(
       apiGet("/posts", z.any(), { tags: ["posts"] }),
     ).rejects.toMatchObject({ name: "TimeoutError" });
+  });
+
+  it("ビルド中は眠っている API の起動を待てるよう長めに待つ", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockImplementation(async () => jsonResponse({}));
+    await apiGet("/posts", z.any(), { tags: ["posts"] });
+    expect(timeout).toHaveBeenLastCalledWith(API_TIMEOUT_MS);
+
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    await apiGet("/posts", z.any(), { tags: ["posts"] });
+    expect(timeout).toHaveBeenLastCalledWith(API_BUILD_TIMEOUT_MS);
+
+    vi.unstubAllEnvs();
+    timeout.mockRestore();
   });
 
   it("404 は ApiError（isNotFound）になる", async () => {

@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import type { z } from "zod";
 import { env } from "@/lib/env";
 
@@ -12,10 +13,32 @@ export const CACHE_TAGS = {
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
 /**
- * Rails の応答を待つ上限（ミリ秒）。Render のコールドスタートを許しつつ、
- * API が落ちているときにページが数分ぶら下がらないようにする
+ * Rails の応答を待つ上限（ミリ秒）。API が落ちているときにページが数分ぶら下がらないようにする
  */
 export const API_TIMEOUT_MS = 10_000;
+
+/**
+ * ビルド中（静的生成）の上限。Render が眠っていると起動に数十秒かかるので長めに待つ。
+ * next.config.ts の staticPageGenerationTimeout より短くする
+ */
+export const API_BUILD_TIMEOUT_MS = 90_000;
+
+function isBuildPhase() {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
+function apiTimeoutMs() {
+  return isBuildPhase() ? API_BUILD_TIMEOUT_MS : API_TIMEOUT_MS;
+}
+
+/**
+ * ビルド中に API へ届かない（落ちている・時間切れ・5xx）ときは、ビルドを止めずに
+ * そのページを静的生成から外し、アクセス時の描画に回す。backend が止まっていても
+ * frontend をデプロイできるようにするため。connection() は静的生成中だと例外で生成を打ち切る
+ */
+async function deferToRequestTimeIfBuilding() {
+  if (isBuildPhase()) await connection();
+}
 
 /** API が返すエラー。404 は呼び出し側で notFound() に変換する */
 export class ApiError extends Error {
@@ -84,11 +107,18 @@ export async function apiGet<T extends z.ZodType>(
   schema: T,
   { tags, revalidate = 3600, searchParams }: GetOptions,
 ): Promise<z.infer<T>> {
-  const response = await fetch(buildUrl(path, searchParams), {
-    headers: { accept: "application/json", ...frontendHeaders() },
-    next: { tags, revalidate },
-    signal: AbortSignal.timeout(API_TIMEOUT_MS),
-  });
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, searchParams), {
+      headers: { accept: "application/json", ...frontendHeaders() },
+      next: { tags, revalidate },
+      signal: AbortSignal.timeout(apiTimeoutMs()),
+    });
+  } catch (error) {
+    await deferToRequestTimeIfBuilding();
+    throw error;
+  }
+  if (response.status >= 500) await deferToRequestTimeIfBuilding();
   if (!response.ok) throw await toApiError(response);
   return schema.parse(await response.json());
 }
@@ -115,7 +145,7 @@ export async function apiPost<T extends z.ZodType>(
     },
     body: JSON.stringify(body),
     cache: "no-store",
-    signal: AbortSignal.timeout(API_TIMEOUT_MS),
+    signal: AbortSignal.timeout(apiTimeoutMs()),
   });
   if (!response.ok) throw await toApiError(response);
   const text = await response.text();

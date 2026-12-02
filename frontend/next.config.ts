@@ -39,6 +39,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // ビルド中は眠っている Render の起動を待つ（lib/api/client.ts の API_BUILD_TIMEOUT_MS より長くする）
+  staticPageGenerationTimeout: 120,
   // OG 画像のフォントを standalone / Vercel の出力に含める
   outputFileTracingIncludes: { "/**": ["./src/lib/og/*.woff"] },
   images: {

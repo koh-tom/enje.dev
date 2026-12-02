@@ -28,8 +28,8 @@ export default function AboutPage() {
       <header className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
         <div className="frame rotate-1 p-2">
           <Image
-            src="/images/prof.png"
-            alt={`${profile.name} の写真`}
+            src="/images/enje-pixel.png"
+            alt={`${profile.handle} のアイコン`}
             width={160}
             height={160}
             priority

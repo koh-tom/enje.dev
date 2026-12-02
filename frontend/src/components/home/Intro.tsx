@@ -14,7 +14,7 @@ export function Intro() {
     >
       <div className="frame -rotate-1 p-2 md:sticky md:top-6">
         <Image
-          src="/images/enje.png"
+          src="/images/enje-pixel.png"
           alt={`${profile.handle} のアイコン`}
           width={200}
           height={200}

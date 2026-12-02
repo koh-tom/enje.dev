@@ -97,6 +97,7 @@ export const jsonLd = {
     "@type": "Person",
     name: SITE.author,
     url: `${SITE.url}/about`,
+    image: `${SITE.url}/images/enje-pixel.png`,
     sameAs: ["https://github.com/koh-tom"],
   }),
   breadcrumb: (items: { name: string; path: string }[]) => ({

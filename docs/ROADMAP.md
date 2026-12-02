@@ -244,4 +244,6 @@ GIT_AUTHOR_DATE="$d" GIT_COMMITTER_DATE="$d" git commit -m "chore: 空ファイ�
 | 2026-12-01 | `f01b561` | ci: actions/checkout を v7、paths-filter を v4 に更新 |
 | 2026-12-01 | `5c9a0c5` | docs: コミットログを更新 |
 | 2026-12-02 | `f9db7ee` | feat: プロフィールとファビコンをドット絵のアイコンに差し替える |
+| 2026-12-02 | `b668b47` | docs: コミットログを更新 |
+| 2026-12-02 | `6934506` | fix: backend が落ちていても frontend をデプロイできるようにする |
 | 2026-12-02 | (このコミット) | docs: コミットログを更新 |

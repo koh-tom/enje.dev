@@ -242,4 +242,6 @@ GIT_AUTHOR_DATE="$d" GIT_COMMITTER_DATE="$d" git commit -m "chore: 空ファイ�
 | 2026-12-01 | `e21240e` | chore: JS の依存を更新し Next.js などの脆弱性を解消 |
 | 2026-12-01 | `e8fa69e` | chore: Ruby 3.4.13 と Rails 8.1.4 に更新 |
 | 2026-12-01 | `f01b561` | ci: actions/checkout を v7、paths-filter を v4 に更新 |
-| 2026-12-01 | (このコミット) | docs: コミットログを更新 |
+| 2026-12-01 | `5c9a0c5` | docs: コミットログを更新 |
+| 2026-12-02 | `f9db7ee` | feat: プロフィールとファビコンをドット絵のアイコンに差し替える |
+| 2026-12-02 | (このコミット) | docs: コミットログを更新 |

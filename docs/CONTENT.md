@@ -94,7 +94,7 @@ bun run dev              # http://localhost:3001 で確認（下書きも見え�
 すぐに反映したいときは管理 API を直接叩く。
 
 ```bash
-curl -X POST https://api.enje.dev/api/v1/admin/sync -H "Authorization: Bearer $ADMIN_API_TOKEN"
+curl -X POST "$API_URL/admin/sync" -H "Authorization: Bearer $ADMIN_API_TOKEN"
 ```
 
 ## 取り下げる

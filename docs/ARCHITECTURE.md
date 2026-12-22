@@ -151,7 +151,7 @@ enje.dev/
 
 | 名前 | 場所 | 用途 |
 | --- | --- | --- |
-| `API_URL` | FE | Rails のベース URL（`https://api.enje.dev/api/v1`） |
+| `API_URL` | FE | Rails のベース URL（本番は Render の `https://<サービス名>.onrender.com/api/v1`） |
 | `NEXT_PUBLIC_SITE_URL` | FE | 正規 URL（`https://enje.dev`） |
 | `REVALIDATE_SECRET` | FE / BE | BE から FE への ISR 再検証の共有秘密 |
 | `FRONTEND_API_SECRET` | FE / BE | FE から BE への `X-Frontend-Secret` の共有秘密。`REVALIDATE_SECRET` と別の値にする。未設定なら `REVALIDATE_SECRET` を使う（分ける前の設定との互換） |

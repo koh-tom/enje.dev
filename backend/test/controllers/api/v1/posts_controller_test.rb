@@ -18,6 +18,15 @@ class Api::V1::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, response.parsed_body.dig("meta", "total_pages")
   end
 
+  test "タグで絞り込んでも記事のタグは全部返す" do
+    posts(:published).tags << Tag.create!(name: "Web")
+    get api_v1_posts_url(tag: "ruby"), as: :json
+    assert_response :success
+    first = response.parsed_body["data"].first
+    assert_equal "hello-world", first["slug"]
+    assert_equal %w[ruby web], first["tags"].map { _1["slug"] }
+  end
+
   test "一覧にはキャッシュヘッダーが付く" do
     get api_v1_posts_url, as: :json
     assert_match(/public/, response.headers["Cache-Control"])

@@ -4,11 +4,13 @@ module Paginatable
 
   DEFAULT_PER = 20
   MAX_PER = 100
+  # これより先は offset が bigint をあふれうるので打ち切る（記事がここまで増えることはない）
+  MAX_PAGE = 10_000
 
   private
 
   def paginate(scope)
-    page = [ integer_param(:page, 1), 1 ].max
+    page = integer_param(:page, 1).clamp(1, MAX_PAGE)
     per = integer_param(:per, DEFAULT_PER).clamp(1, MAX_PER)
     total = scope.count
     records = scope.offset((page - 1) * per).limit(per)

@@ -120,3 +120,18 @@ describe("apiPost", () => {
     });
   });
 });
+
+describe("x-frontend-secret", () => {
+  it("FRONTEND_API_SECRET があれば再検証の秘密ではなくそちらを送る", async () => {
+    vi.stubEnv("FRONTEND_API_SECRET", "frontend-api-secret");
+    vi.resetModules();
+    const client = await import("@/lib/api/client");
+    fetchMock.mockResolvedValue(jsonResponse({}));
+
+    await client.apiGet("/posts", z.any(), { tags: ["posts"] });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers["x-frontend-secret"]).toBe("frontend-api-secret");
+    vi.unstubAllEnvs();
+  });
+});

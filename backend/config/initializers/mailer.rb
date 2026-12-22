@@ -18,3 +18,8 @@ Rails.application.configure do
     end
   end
 end
+
+# メール送信ジョブの引数（お問い合わせの名前・メールアドレス・本文）をログに出さない
+ActiveSupport.on_load(:action_mailer) do
+  ActionMailer::MailDeliveryJob.log_arguments = false
+end

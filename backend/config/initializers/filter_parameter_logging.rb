@@ -6,3 +6,6 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# お問い合わせの名前・件名・本文も個人情報なのでログに残さない
+Rails.application.config.filter_parameters += %w[contact.name contact.subject contact.message]

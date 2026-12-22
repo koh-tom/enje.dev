@@ -1,14 +1,20 @@
 # レート制限。カウンタは Rails.cache（本番は Solid Cache）に置く
 #
 # 本番の API は Next.js のサーバーから呼ばれるため、req.ip は Vercel の IP になる。
-# Next.js は REVALIDATE_SECRET を X-Frontend-Secret に入れ、利用者の IP を X-Client-IP で渡す。
+# Next.js は FRONTEND_API_SECRET を X-Frontend-Secret に入れ、利用者の IP を X-Client-IP で渡す。
 # 秘密が一致したときだけ X-Client-IP を信じる（一致しなければ偽装とみなし req.ip を使う）。
 class Rack::Attack
   Rack::Attack.cache.store = Rails.cache
 
+  # X-Frontend-Secret と照合する秘密。ISR 再検証の REVALIDATE_SECRET とは分ける。
+  # 未設定の環境（分ける前の設定のまま）では REVALIDATE_SECRET を使う
+  def self.frontend_secret
+    ENV["FRONTEND_API_SECRET"].presence || ENV["REVALIDATE_SECRET"]
+  end
+
   # Next.js のサーバーからのリクエストか
   def self.from_frontend?(req)
-    secret = ENV["REVALIDATE_SECRET"]
+    secret = frontend_secret
     given = req.get_header("HTTP_X_FRONTEND_SECRET")
     secret.present? && given.present? && ActiveSupport::SecurityUtils.secure_compare(given, secret)
   end

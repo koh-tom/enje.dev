@@ -69,7 +69,9 @@ type GetOptions = {
  * Rails はこれを見て ISR の取得をレート制限から外し、X-Client-IP を信じる
  */
 function frontendHeaders() {
-  return { "x-frontend-secret": env.REVALIDATE_SECRET };
+  return {
+    "x-frontend-secret": env.FRONTEND_API_SECRET ?? env.REVALIDATE_SECRET,
+  };
 }
 
 function buildUrl(path: string, searchParams?: GetOptions["searchParams"]) {

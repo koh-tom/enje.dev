@@ -8,12 +8,15 @@ const schema = z.object({
   API_URL: z.url().transform((v) => v.replace(/\/$/, "")),
   NEXT_PUBLIC_SITE_URL: z.url().transform((v) => v.replace(/\/$/, "")),
   REVALIDATE_SECRET: z.string().min(8),
+  /** Rails へのリクエストに付ける X-Frontend-Secret。未設定なら REVALIDATE_SECRET を使う */
+  FRONTEND_API_SECRET: z.string().min(8).optional(),
 });
 
 const parsed = schema.safeParse({
   API_URL: process.env.API_URL,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
+  FRONTEND_API_SECRET: process.env.FRONTEND_API_SECRET || undefined,
 });
 
 if (!parsed.success) {

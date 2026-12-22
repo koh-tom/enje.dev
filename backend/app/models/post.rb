@@ -11,7 +11,10 @@ class Post < ApplicationRecord
 
   scope :published, -> { where(status: :published).where(published_at: ..Time.current) }
   scope :newest_first, -> { order(published_at: :desc, id: :desc) }
-  scope :tagged_with, ->(tag_slug) { joins(:tags).where(tags: { slug: tag_slug }) }
+  # joins で絞ると includes(:tags) がそのタグだけを読み込むので、記事の id で絞る
+  scope :tagged_with, ->(tag_slug) {
+    where(id: PostTag.joins(:tag).where(tags: { slug: tag_slug }).select(:post_id))
+  }
 
   def to_param = slug
 

@@ -6,8 +6,9 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   setup do
     @store = Rack::Attack.cache.store
     Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
-    @secret = ENV["REVALIDATE_SECRET"]
+    @secrets = ENV.values_at("REVALIDATE_SECRET", "FRONTEND_API_SECRET")
     ENV["REVALIDATE_SECRET"] = SECRET
+    ENV.delete("FRONTEND_API_SECRET")
     # カウンタは時間の区切りごとにリセットされるので、区切りをまたがないよう時刻を止める
     travel_to Time.zone.local(2026, 1, 1, 12, 30, 30)
   end
@@ -15,7 +16,7 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   teardown do
     travel_back
     Rack::Attack.cache.store = @store
-    ENV["REVALIDATE_SECRET"] = @secret
+    ENV["REVALIDATE_SECRET"], ENV["FRONTEND_API_SECRET"] = @secrets
   end
 
   def post_contact(headers = {})
@@ -53,5 +54,13 @@ class RackAttackTest < ActionDispatch::IntegrationTest
 
     121.times { get api_v1_tags_url, as: :json }
     assert_response :too_many_requests
+  end
+
+  test "FRONTEND_API_SECRET があればそちらで照合し、再検証の秘密は受け付けない" do
+    ENV["FRONTEND_API_SECRET"] = "frontend-api-secret"
+    from_frontend = ->(secret) { Rack::Attack.from_frontend?(Rack::Request.new("HTTP_X_FRONTEND_SECRET" => secret)) }
+
+    assert from_frontend.call("frontend-api-secret")
+    assert_not from_frontend.call(SECRET)
   end
 end

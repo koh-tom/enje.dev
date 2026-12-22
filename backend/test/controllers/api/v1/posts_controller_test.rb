@@ -58,6 +58,18 @@ class Api::V1::PostsControllerTest < ActionDispatch::IntegrationTest
     assert response.headers["ETag"].present?
   end
 
+  test "詳細の ETag は前後の記事やタグが変わると変わる" do
+    etag = -> { get(api_v1_post_url("hello-world"), as: :json) && response.headers["ETag"] }
+    first = etag.call
+
+    posts(:older).update!(title: "改題した古い記事")
+    second = etag.call
+    assert_not_equal first, second
+
+    tags(:ruby).update!(name: "Ruby 3")
+    assert_not_equal second, etag.call
+  end
+
   test "詳細は ETag が一致すれば 304 を返す" do
     get api_v1_post_url("hello-world"), as: :json
     get api_v1_post_url("hello-world"), as: :json, headers: { "If-None-Match" => response.headers["ETag"] }

@@ -27,6 +27,20 @@ class Api::V1::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[ruby web], first["tags"].map { _1["slug"] }
   end
 
+  test "page と per の不正な値は既定値か上限に丸める" do
+    {
+      "page[]=1" => [ 1, 20 ],
+      "per[x]=1" => [ 1, 20 ],
+      "page=abc&per=abc" => [ 1, 20 ],
+      "page=-5&per=0" => [ 1, 1 ],
+      "page=99999999999999999999&per=1000" => [ Paginatable::MAX_PAGE, 100 ]
+    }.each do |query, (page, per)|
+      get "#{api_v1_posts_url}?#{query}", as: :json
+      assert_response :success, query
+      assert_equal [ page, per ], response.parsed_body["meta"].values_at("page", "per"), query
+    end
+  end
+
   test "一覧にはキャッシュヘッダーが付く" do
     get api_v1_posts_url, as: :json
     assert_match(/public/, response.headers["Cache-Control"])

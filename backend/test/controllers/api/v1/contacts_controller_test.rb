@@ -12,6 +12,20 @@ class Api::V1::ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_response :accepted
   end
 
+  test "お問い合わせの中身はログに残さない" do
+    log = StringIO.new
+    logger = ActiveSupport::Logger.new(log)
+    original = [ Rails.logger, ActionController::Base.logger, ActiveJob::Base.logger ]
+    Rails.logger = ActionController::Base.logger = ActiveJob::Base.logger = logger
+
+    post api_v1_contacts_url, params: { contact: VALID }, as: :json
+
+    assert_response :accepted
+    VALID.each_value { |value| assert_no_match value, log.string }
+  ensure
+    Rails.logger, ActionController::Base.logger, ActiveJob::Base.logger = original
+  end
+
   test "不正な入力は 422 と項目ごとのエラー" do
     post api_v1_contacts_url, params: { contact: VALID.merge(email: "bad", message: "") }, as: :json
     assert_response :unprocessable_content

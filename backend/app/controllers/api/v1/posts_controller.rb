@@ -18,7 +18,8 @@ module Api
         post = Post.visible.includes(:tags).find_by!(slug: params[:slug])
 
         public_cache
-        return unless stale?(post, public: true)
+        # 本文だけでなくタグと前後の記事も応答に含むので、それらが変わっても ETag を変える
+        return unless stale?(etag: [ post, post.tags.to_a, post.previous_post, post.next_post ], public: true)
 
         render json: { data: PostResource.new(post).serializable_hash }
       end

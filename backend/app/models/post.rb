@@ -18,17 +18,28 @@ class Post < ApplicationRecord
 
   def to_param = slug
 
-  # 前後の記事（公開済みのみ）。公開日時が同じ記事は id で順序を決める
+  # 前後の記事（公開済みのみ）。公開日時が同じ記事は id で順序を決める。
+  # ETag と応答の両方で使うので、記事がない（nil）場合も含めて 1 回だけ引く
   def previous_post
-    Post.published
+    return @previous_post if defined?(@previous_post)
+
+    @previous_post = Post.published
       .where("(posts.published_at, posts.id) < (?, ?)", published_at, id)
       .newest_first.first
   end
 
   def next_post
-    Post.published
+    return @next_post if defined?(@next_post)
+
+    @next_post = Post.published
       .where("(posts.published_at, posts.id) > (?, ?)", published_at, id)
       .order(:published_at, :id).first
+  end
+
+  def reload(*)
+    remove_instance_variable(:@previous_post) if defined?(@previous_post)
+    remove_instance_variable(:@next_post) if defined?(@next_post)
+    super
   end
 
   private

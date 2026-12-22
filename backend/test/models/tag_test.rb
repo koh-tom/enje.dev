@@ -9,6 +9,11 @@ class TagTest < ActiveSupport::TestCase
     assert_equal "電子工作", Tag.create!(name: "電子工作").slug
   end
 
+  test "+ と # は語に置き換えるので C と C++ と C# を別のタグにできる" do
+    slugs = %w[C C++ C# F#].map { Tag.create!(name: _1).slug }
+    assert_equal %w[c c-plus-plus c-sharp f-sharp], slugs
+  end
+
   test "名前は大文字小文字を区別せず一意" do
     assert_not Tag.new(name: "ruby").valid?
   end

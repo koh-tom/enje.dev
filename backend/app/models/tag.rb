@@ -18,10 +18,15 @@ class Tag < ApplicationRecord
     where("lower(name) = ?", name.downcase).first || create!(name: name)
   end
 
+  # 名前から slug を作る。parameterize は記号を落とすので、C と C++ と C# が同じ "c" に
+  # ならないよう + と # を語に置き換える。日本語など空になる名前はそのまま slug にする
+  def self.slug_for(name)
+    name.to_s.gsub(/[+#]/, "+" => " plus ", "#" => " sharp ").parameterize.presence || name.to_s
+  end
+
   private
 
-  # 日本語など parameterize で空になる名前はそのまま slug にする
   def assign_slug
-    self.slug = name.to_s.parameterize.presence || name if slug.blank? && name.present?
+    self.slug = self.class.slug_for(name) if slug.blank? && name.present?
   end
 end

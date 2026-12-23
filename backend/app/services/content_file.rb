@@ -41,6 +41,7 @@ class ContentFile
     validate_known_keys
     type == :post ? validate_post : validate_project
     validate_body
+    validate_cover_image
   rescue Psych::SyntaxError => e
     errors << "#{relative_path}: フロントマターの YAML が不正です（#{e.message}）"
   end
@@ -87,6 +88,15 @@ class ContentFile
     return if body.present? || meta["draft"] == true
 
     errors << "#{relative_path}: 本文が空です（書きかけなら draft: true にしてください）"
+  end
+
+  # frontend は next/image で外部ドメインを許可していないので、frontend/public からのパスに限る
+  def validate_cover_image
+    image = meta["cover_image"]
+    return if image.blank? || !image.is_a?(String)
+    return if image.start_with?("/") && !image.start_with?("//")
+
+    errors << "#{relative_path}: cover_image は / で始まる frontend/public からのパスにしてください（#{image}）"
   end
 
   def validate_known_keys

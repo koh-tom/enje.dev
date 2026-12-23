@@ -49,7 +49,7 @@ class ContentFile
     require_list("tags")
     optional_string("excerpt", "cover_image")
     optional_bool("draft")
-    errors << "#{relative_path}: published_at が日付ではありません" unless meta["published_at"].to_s.match?(/\A\d{4}-\d{2}-\d{2}/)
+    errors << "#{relative_path}: published_at が日付ではありません" unless valid_time?(meta["published_at"])
   end
 
   def validate_project
@@ -70,6 +70,17 @@ class ContentFile
     return if meta["slug"].nil? || meta["slug"].to_s.match?(Publishable::SLUG_FORMAT)
 
     errors << "#{relative_path}: slug は小文字英数字とハイフンだけにしてください（#{meta['slug']}）"
+  end
+
+  # 2026-13-45 のように形だけ日付で、実在しない日時も弾く
+  def valid_time?(value)
+    return true if value.is_a?(Date) || value.is_a?(Time)
+    return false unless value.to_s.match?(/\A\d{4}-\d{2}-\d{2}/)
+
+    # Time.zone.parse は 2/30 を 3/2 に繰り上げるので、日付の部分は Date で厳密に読む
+    Date.iso8601(value.to_s[0, 10]) && Time.zone.parse(value.to_s).present?
+  rescue ArgumentError
+    false
   end
 
   def require_string(*keys)

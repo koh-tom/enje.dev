@@ -40,6 +40,7 @@ class ContentFile
 
     validate_known_keys
     type == :post ? validate_post : validate_project
+    validate_body
   rescue Psych::SyntaxError => e
     errors << "#{relative_path}: フロントマターの YAML が不正です（#{e.message}）"
   end
@@ -79,6 +80,13 @@ class ContentFile
 
     dupes = meta["tags"].group_by(&:downcase).values.select { _1.size > 1 }.map(&:first)
     errors << "#{relative_path}: tags に同じタグが重複しています: #{dupes.join(', ')}" if dupes.any?
+  end
+
+  # 公開するのに本文が空だと白紙のページが出るので弾く（下書きは書きかけでよい）
+  def validate_body
+    return if body.present? || meta["draft"] == true
+
+    errors << "#{relative_path}: 本文が空です（書きかけなら draft: true にしてください）"
   end
 
   def validate_known_keys

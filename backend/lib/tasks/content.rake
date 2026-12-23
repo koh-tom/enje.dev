@@ -24,13 +24,14 @@ namespace :content do
     abort "使い方: bin/rails 'content:new[post|project,slug,タイトル]'" unless %w[post project].include?(type) && slug.present?
     abort "slug は小文字英数字とハイフンのみ" unless slug.match?(Publishable::SLUG_FORMAT)
 
+    # タイトルに " や : が入っても YAML が壊れないよう、JSON の文字列（YAML としても正しい）で書く
     title ||= slug
     today = Date.current.iso8601
     if type == "post"
       path = Rails.root.join("content", "posts", "#{today}-#{slug}.md")
       body = <<~MD
         ---
-        title: "#{title}"
+        title: #{title.to_json}
         published_at: #{today}
         draft: true
         tags: []
@@ -46,7 +47,7 @@ namespace :content do
       path = Rails.root.join("content", "projects", format("%02d-%s.md", position, slug))
       body = <<~MD
         ---
-        name: "#{title}"
+        name: #{title.to_json}
         summary: ""
         period: "#{Date.current.strftime('%Y.%m')} -"
         tech_stack: []

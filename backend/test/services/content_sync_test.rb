@@ -109,4 +109,9 @@ class ContentSyncTest < ActiveSupport::TestCase
     assert_equal 1, errors.size
     assert_includes errors.first, "\"next-js\""
   end
+
+  test "lint は 1 つの記事で重複したタグを弾く" do
+    write_post("2026-01-02-dupe.md", "---\ntitle: t\ntags: [Ruby, ruby, Zig]\n---\n本文")
+    assert ContentSync.new(root: @root).lint.any? { _1.include?("同じタグが重複しています: Ruby") }
+  end
 end

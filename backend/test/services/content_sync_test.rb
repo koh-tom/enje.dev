@@ -92,4 +92,13 @@ class ContentSyncTest < ActiveSupport::TestCase
     assert project.call("github: github.com/x/y").any? { _1.include?("github は http(s) の URL") }
     assert project.call("demo: \"javascript:alert(1)\"").any? { _1.include?("demo は http(s) の URL") }
   end
+
+  test "lint はフロントマターの知らないキーを弾く" do
+    assert lint_post("draf: true").any? { _1.include?("知らないキーがあります: draf") }
+  end
+
+  test "lint は「キー: 値」でないフロントマターを弾き、落ちない" do
+    write_post("2026-01-02-scalar.md", "---\nただの文字列\n---\n本文")
+    assert ContentSync.new(root: @root).lint.any? { _1.include?("「キー: 値」の形") }
+  end
 end

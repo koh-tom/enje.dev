@@ -101,4 +101,12 @@ class ContentSyncTest < ActiveSupport::TestCase
     write_post("2026-01-02-scalar.md", "---\nただの文字列\n---\n本文")
     assert ContentSync.new(root: @root).lint.any? { _1.include?("「キー: 値」の形") }
   end
+
+  test "lint は slug が同じになる別名のタグを弾き、大文字小文字の違いは許す" do
+    write_post("2026-01-01-a.md", "---\ntitle: a\ntags: [Next.js, ruby]\n---\n本文")
+    write_post("2026-01-02-b.md", "---\ntitle: b\ntags: [Next JS, Ruby]\n---\n本文")
+    errors = ContentSync.new(root: @root).lint
+    assert_equal 1, errors.size
+    assert_includes errors.first, "\"next-js\""
+  end
 end

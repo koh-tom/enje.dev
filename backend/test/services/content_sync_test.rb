@@ -82,4 +82,14 @@ class ContentSyncTest < ActiveSupport::TestCase
       assert lint_post("published_at: \"#{value}\"").any? { _1.include?("published_at が日付ではありません") }, value
     end
   end
+
+  test "lint は制作物の github と demo が http(s) の URL か確かめる" do
+    project = ->(links) {
+      (@root / "projects" / "01-tool.md").write("---\nname: Tool\ntech_stack: [Zig]\n#{links}\n---\n説明")
+      ContentSync.new(root: @root).lint
+    }
+    assert_empty project.call("github: https://github.com/x/y\ndemo: \"\"")
+    assert project.call("github: github.com/x/y").any? { _1.include?("github は http(s) の URL") }
+    assert project.call("demo: \"javascript:alert(1)\"").any? { _1.include?("demo は http(s) の URL") }
+  end
 end

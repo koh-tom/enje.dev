@@ -85,6 +85,18 @@ bin/rails content:sync   # ローカル DB に反映
 bun run dev              # http://localhost:3001 で確認（下書きも見える）
 ```
 
+`content:lint` が弾くもの:
+
+- ファイル名の形（記事は `YYYY-MM-DD-slug.md`、プロジェクトは `NN-slug.md`）と、フロントマターで上書きした `slug` の形
+- 必須項目の抜けと型の違い（`title` / `name` は文字列、`tags` / `tech_stack` は文字列の配列、`draft` は true / false）
+- 表にない（綴りを間違えた）キー
+- 実在しない `published_at`（`2026-02-30` など）
+- 1 つの記事で重複したタグと、別の記事どうしで slug が同じになるタグ名（`Next.js` と `Next JS` など。大文字小文字の違いは同じタグとして扱う）
+- `github` / `demo` が http(s) の URL でないもの
+- `cover_image` が `/` で始まらないもの、`frontend/public` に画像が無いもの
+- 本文が空の公開記事（下書きなら許す）
+- slug の重複
+
 ## 公開する
 
 1. `draft: true` を消す（または `false` にする）。

@@ -6,6 +6,9 @@ class ContentFile
   FRONTMATTER = /\A---\s*\n(.*?)\n---\s*\n?(.*)\z/m
   POST_FILENAME = /\A(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md\z/
   PROJECT_FILENAME = /\A(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md\z/
+  # 書いてよいフロントマターのキー。綴りを間違えたキー（draf: true など）は黙って無視されるので弾く
+  POST_KEYS = %w[title slug published_at tags excerpt cover_image draft].freeze
+  PROJECT_KEYS = %w[name slug position summary period tech_stack github demo cover_image draft].freeze
 
   attr_reader :path, :type, :meta, :body, :errors
 
@@ -33,6 +36,9 @@ class ContentFile
 
     @meta = YAML.safe_load(match[1], permitted_classes: [ Date, Time ]) || {}
     @body = match[2].to_s.strip
+    return errors << "#{relative_path}: フロントマターは「キー: 値」の形にしてください" unless @meta.is_a?(Hash)
+
+    validate_known_keys
     type == :post ? validate_post : validate_project
   rescue Psych::SyntaxError => e
     errors << "#{relative_path}: フロントマターの YAML が不正です（#{e.message}）"
@@ -64,6 +70,11 @@ class ContentFile
     optional_string("summary", "period", "github", "demo", "cover_image")
     optional_url("github", "demo")
     optional_bool("draft")
+  end
+
+  def validate_known_keys
+    unknown = meta.keys.map(&:to_s) - (type == :post ? POST_KEYS : PROJECT_KEYS)
+    errors << "#{relative_path}: 知らないキーがあります: #{unknown.join(', ')}（docs/CONTENT.md を参照）" if unknown.any?
   end
 
   # フロントマターで slug を上書きしたときも URL に使える形か確かめる

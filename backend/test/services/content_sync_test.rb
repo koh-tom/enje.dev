@@ -114,4 +114,9 @@ class ContentSyncTest < ActiveSupport::TestCase
     write_post("2026-01-02-dupe.md", "---\ntitle: t\ntags: [Ruby, ruby, Zig]\n---\n本文")
     assert ContentSync.new(root: @root).lint.any? { _1.include?("同じタグが重複しています: Ruby") }
   end
+
+  test "lint は本文が空の公開記事を弾き、下書きなら許す" do
+    assert lint_post(body: "").any? { _1.include?("本文が空です") }
+    assert_empty lint_post("draft: true", body: "")
+  end
 end

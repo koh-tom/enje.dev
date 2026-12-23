@@ -268,4 +268,26 @@ GIT_AUTHOR_DATE="$d" GIT_COMMITTER_DATE="$d" git commit -m "chore: 空ファイ�
 | 2026-12-22 | `413beeb` | chore: turbo のビルドに FRONTEND_API_SECRET を渡す |
 | 2026-12-22 | `9b07401` | docs: 再検証と X-Frontend-Secret の秘密を分けたことを書く |
 | 2026-12-22 | `90957df` | docs: API の URL を実際の置き場所に合わせる |
-| 2026-12-22 | (このコミット) | docs: コミットログを更新 |
+| 2026-12-22 | `d1986e6` | docs: コミットログを更新 |
+| 2026-12-23 | `7d86600` | fix: content:lint でフロントマターの slug の形も確かめる |
+| 2026-12-23 | `bd4ccd9` | test: content:lint がフロントマターの slug の形を見ることを確かめる |
+| 2026-12-23 | `90240bd` | fix: content:lint で実在しない公開日を弾く |
+| 2026-12-23 | `0f99cbb` | test: 実在しない公開日を content:lint が弾くことを確かめる |
+| 2026-12-23 | `c9190f4` | fix: content:lint で制作物の github と demo が URL か確かめる |
+| 2026-12-23 | `68244fa` | test: 制作物のリンクの形を content:lint が見ることを確かめる |
+| 2026-12-23 | `938842f` | fix: content:lint でフロントマターの知らないキーを弾く |
+| 2026-12-23 | `7ccf8a3` | test: 知らないキーと崩れたフロントマターを content:lint が弾くことを確かめる |
+| 2026-12-23 | `7f43051` | fix: content:lint で slug が同じになるタグ名を弾く |
+| 2026-12-23 | `4fb5532` | test: slug が同じになるタグ名を content:lint が弾くことを確かめる |
+| 2026-12-23 | `90ad9d8` | fix: content:lint で 1 つの記事に重複したタグを弾く |
+| 2026-12-23 | `6f5cd6f` | test: 重複したタグを content:lint が弾くことを確かめる |
+| 2026-12-23 | `3c3a4ba` | fix: content:lint で本文が空の公開記事を弾く |
+| 2026-12-23 | `d6cc8e8` | test: 本文が空の公開記事を content:lint が弾くことを確かめる |
+| 2026-12-23 | `f0779d9` | fix: content:lint で cover_image がサイト内のパスか確かめる |
+| 2026-12-23 | `e0c05d0` | fix: content:lint で cover_image の画像が実在するか確かめる |
+| 2026-12-23 | `85b4c95` | test: cover_image の検査を確かめる |
+| 2026-12-23 | `8e33339` | docs: content:lint が弾くものを書く |
+| 2026-12-23 | `95f2903` | perf: post_tags の重複したインデックスを消す |
+| 2026-12-23 | `ca44faf` | fix: content:new でタイトルに引用符があっても雛形の YAML を壊さない |
+| 2026-12-23 | `3231a22` | test: content:new の雛形が content:lint を通ることを確かめる |
+| 2026-12-23 | (このコミット) | docs: コミットログを更新 |

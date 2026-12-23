@@ -10,7 +10,7 @@ class ContentSync
 
   # 検証のみ。エラー文字列の配列を返す
   def lint
-    files.flat_map(&:errors) + duplicate_slug_errors
+    files.flat_map(&:errors) + duplicate_slug_errors + tag_slug_collision_errors
   end
 
   def call
@@ -43,6 +43,15 @@ class ContentSync
   def duplicate_slug_errors
     files.group_by { [ _1.type, _1.slug ] }.select { |_, v| v.size > 1 }.map do |(type, slug), dupes|
       "#{type} の slug \"#{slug}\" が重複しています: #{dupes.map(&:relative_path).join(', ')}"
+    end
+  end
+
+  # 名前は違うのに slug が同じになるタグ（Next.js と Next JS など）は同期で落ちるので先に弾く。
+  # 大文字小文字だけの違いは同じタグとして扱う
+  def tag_slug_collision_errors
+    names = files.select { _1.type == :post && _1.valid? }.flat_map { _1.meta["tags"] }.uniq(&:downcase)
+    names.group_by { Tag.slug_for(_1) }.select { |_, v| v.size > 1 }.map do |slug, colliding|
+      "タグ #{colliding.map { "\"#{_1}\"" }.join(' と ')} が同じ slug \"#{slug}\" になります。どちらかの名前に揃えてください"
     end
   end
 

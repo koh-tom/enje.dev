@@ -94,9 +94,16 @@ class ContentFile
   def validate_cover_image
     image = meta["cover_image"]
     return if image.blank? || !image.is_a?(String)
-    return if image.start_with?("/") && !image.start_with?("//")
+    unless image.start_with?("/") && !image.start_with?("//")
+      return errors << "#{relative_path}: cover_image は / で始まる frontend/public からのパスにしてください（#{image}）"
+    end
 
-    errors << "#{relative_path}: cover_image は / で始まる frontend/public からのパスにしてください（#{image}）"
+    # frontend が同じリポジトリにあるとき（CI と手元）だけ、画像が実在するかも見る。
+    # Render の backend だけのイメージには frontend/public が無い
+    public_dir = Rails.root.join("..", "frontend", "public")
+    return unless public_dir.directory?
+
+    errors << "#{relative_path}: cover_image の画像がありません（frontend/public#{image}）" unless public_dir.join(image.delete_prefix("/")).file?
   end
 
   def validate_known_keys

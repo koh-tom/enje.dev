@@ -53,6 +53,7 @@ class ContentFile
 
     require_string("title")
     require_list("tags")
+    validate_unique_tags
     optional_string("excerpt", "cover_image")
     optional_bool("draft")
     errors << "#{relative_path}: published_at が日付ではありません" unless valid_time?(meta["published_at"])
@@ -70,6 +71,14 @@ class ContentFile
     optional_string("summary", "period", "github", "demo", "cover_image")
     optional_url("github", "demo")
     optional_bool("draft")
+  end
+
+  # 同じタグを 2 回書くと（大文字小文字違いも含む）同期で一意制約に当たるので弾く
+  def validate_unique_tags
+    return unless meta["tags"].is_a?(Array) && meta["tags"].all?(String)
+
+    dupes = meta["tags"].group_by(&:downcase).values.select { _1.size > 1 }.map(&:first)
+    errors << "#{relative_path}: tags に同じタグが重複しています: #{dupes.join(', ')}" if dupes.any?
   end
 
   def validate_known_keys

@@ -13,6 +13,12 @@ class ContentSyncTest < ActiveSupport::TestCase
     (@root / "posts" / name).write(body)
   end
 
+  # 正しい記事のフロントマターに extra を足して lint し、エラーを返す
+  def lint_post(extra = "", body: "本文。")
+    write_post("2026-01-02-sample.md", "---\ntitle: 見本\ntags: [Ruby]\n#{extra}\n---\n\n#{body}\n")
+    ContentSync.new(root: @root).lint
+  end
+
   test "Markdown から記事とタグを作り、再実行しても増えない" do
     write_post("2026-01-02-first.md", "---\ntitle: 最初\ntags: [Ruby, 新しいタグ]\n---\n\n本文。\n")
     sync = ContentSync.new(root: @root)
@@ -62,5 +68,10 @@ class ContentSyncTest < ActiveSupport::TestCase
     assert_equal 3, project.position
     assert_equal [ "Zig" ], project.tech_stack
     assert project.published?
+  end
+
+  test "lint はフロントマターで上書きした slug の形を確かめる" do
+    assert_empty lint_post("slug: ok-slug")
+    assert lint_post("slug: Bad_Slug").any? { _1.include?("slug は小文字英数字とハイフンだけ") }
   end
 end

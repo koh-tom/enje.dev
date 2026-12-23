@@ -119,4 +119,11 @@ class ContentSyncTest < ActiveSupport::TestCase
     assert lint_post(body: "").any? { _1.include?("本文が空です") }
     assert_empty lint_post("draft: true", body: "")
   end
+
+  test "lint は cover_image がサイト内に実在するパスか確かめる" do
+    assert_empty lint_post("cover_image: /images/enje-pixel.png")
+    assert lint_post("cover_image: https://example.com/a.png").any? { _1.include?("/ で始まる") }
+    assert lint_post("cover_image: //example.com/a.png").any? { _1.include?("/ で始まる") }
+    assert lint_post("cover_image: /images/nope.png").any? { _1.include?("画像がありません") }
+  end
 end

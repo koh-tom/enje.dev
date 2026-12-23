@@ -62,6 +62,7 @@ class ContentFile
     require_string("name")
     require_list("tech_stack")
     optional_string("summary", "period", "github", "demo", "cover_image")
+    optional_url("github", "demo")
     optional_bool("draft")
   end
 
@@ -89,6 +90,16 @@ class ContentFile
 
   def optional_string(*keys)
     keys.each { |k| errors << "#{relative_path}: #{k} は文字列にしてください" if meta.key?(k) && !meta[k].nil? && !meta[k].is_a?(String) }
+  end
+
+  # リンクとして出すので http(s) の URL に限る（javascript: なども弾く）
+  def optional_url(*keys)
+    keys.each do |k|
+      next if meta[k].blank? || !meta[k].is_a?(String)
+
+      uri = URI.parse(meta[k]) rescue nil
+      errors << "#{relative_path}: #{k} は http(s) の URL にしてください" unless uri.is_a?(URI::HTTP) && uri.host.present?
+    end
   end
 
   def require_list(key)

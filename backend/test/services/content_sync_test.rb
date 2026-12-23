@@ -74,4 +74,12 @@ class ContentSyncTest < ActiveSupport::TestCase
     assert_empty lint_post("slug: ok-slug")
     assert lint_post("slug: Bad_Slug").any? { _1.include?("slug は小文字英数字とハイフンだけ") }
   end
+
+  test "lint は実在しない公開日を弾く" do
+    assert_empty lint_post("published_at: 2026-02-28")
+    assert_empty lint_post("published_at: \"2026-02-28 21:00\"")
+    %w[2026-13-45 2026-02-30 tomorrow].each do |value|
+      assert lint_post("published_at: \"#{value}\"").any? { _1.include?("published_at が日付ではありません") }, value
+    end
+  end
 end

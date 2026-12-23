@@ -43,6 +43,7 @@ class ContentFile
     errors << "#{relative_path}: ファイル名は YYYY-MM-DD-slug.md にしてください" unless name_match
     meta["slug"] ||= name_match && name_match[2]
     meta["published_at"] ||= name_match && name_match[1]
+    validate_slug
 
     require_string("title")
     require_list("tags")
@@ -56,11 +57,19 @@ class ContentFile
     errors << "#{relative_path}: ファイル名は NN-slug.md（NN は表示順）にしてください" unless name_match
     meta["slug"] ||= name_match && name_match[2]
     meta["position"] ||= name_match && name_match[1].to_i
+    validate_slug
 
     require_string("name")
     require_list("tech_stack")
     optional_string("summary", "period", "github", "demo", "cover_image")
     optional_bool("draft")
+  end
+
+  # フロントマターで slug を上書きしたときも URL に使える形か確かめる
+  def validate_slug
+    return if meta["slug"].nil? || meta["slug"].to_s.match?(Publishable::SLUG_FORMAT)
+
+    errors << "#{relative_path}: slug は小文字英数字とハイフンだけにしてください（#{meta['slug']}）"
   end
 
   def require_string(*keys)

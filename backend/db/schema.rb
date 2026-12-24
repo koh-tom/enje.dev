@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_143000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_113000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -200,6 +200,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_143000) do
     t.datetime "updated_at", null: false
     t.index "lower((name)::text)", name: "index_tags_on_lower_name", unique: true
     t.index ["slug"], name: "index_tags_on_slug", unique: true
+  end
+
+  create_table "visit_counts", force: :cascade do |t|
+    t.date "date", null: false
+    t.bigint "count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["date"], name: "index_visit_counts_on_date", unique: true
   end
 
   add_foreign_key "post_tags", "posts", on_delete: :cascade

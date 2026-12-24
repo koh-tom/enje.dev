@@ -6,6 +6,9 @@ import { posts, projects, tags } from "./fixtures/api";
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 3000);
 
+// 来場者数。モックなのでメモリに持つだけ
+const visits = { total: 1234, today: 0, yesterday: 56 };
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -64,11 +67,17 @@ Bun.serve({
         return found ? json({ data: found }) : notFound();
       }
       if (path === "/tags") return json({ data: tags });
+      if (path === "/visits") return json({ data: visits });
       if (pathname === "/up") return new Response("ok");
     }
 
     if (request.method === "POST" && path === "/contacts") {
       return new Response(null, { status: 202 });
+    }
+    if (request.method === "POST" && path === "/visits") {
+      visits.total += 1;
+      visits.today += 1;
+      return json({ data: visits }, 201);
     }
 
     return notFound();

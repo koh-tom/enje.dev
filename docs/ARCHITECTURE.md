@@ -64,6 +64,8 @@ enje.dev/
 | GET | `/projects` | 不要 | プロジェクト一覧（`position` 順） |
 | GET | `/projects/:slug` | 不要 | プロジェクト詳細 |
 | POST | `/contacts` | 不要（1 時間 5 回 / IP） | お問い合わせ送信。202 を返す |
+| GET | `/visits` | 不要 | 来場者数 `{ "data": { "total", "today", "yesterday" } }`。キャッシュさせない |
+| POST | `/visits` | 不要（1 時間 60 回 / IP） | 今日の来場者数を 1 増やし、増えた後の数を 201 で返す。1 日 1 回だけ呼ぶのはブラウザ側の責任 |
 | POST | `/admin/revalidate` | Bearer | FE の ISR キャッシュを破棄。`{ "tags": ["posts"] }` |
 | POST | `/admin/sync` | Bearer | `content/` を DB に反映してキャッシュを破棄 |
 | GET | `/up` | 不要 | ヘルスチェック |

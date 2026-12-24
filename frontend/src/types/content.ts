@@ -76,3 +76,12 @@ export type Project = z.infer<typeof projectSchema>;
 export type PageMeta = z.infer<typeof pageMetaSchema>;
 
 export type Paginated<T> = { data: T[]; meta: PageMeta };
+
+/** 来場者数（GET / POST /visits） */
+export const visitSummarySchema = z.object({
+  total: z.number().int().nonnegative(),
+  today: z.number().int().nonnegative(),
+  yesterday: z.number().int().nonnegative(),
+});
+
+export type VisitSummary = z.infer<typeof visitSummarySchema>;

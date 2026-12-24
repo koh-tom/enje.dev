@@ -8,6 +8,7 @@ Rails.application.routes.draw do
       resources :projects, only: %i[index show], param: :slug, constraints: { slug: /[^\/]+/ }
       resources :tags, only: :index
       resources :contacts, only: :create
+      resource :visits, only: %i[show create]
 
       namespace :admin do
         post "revalidate", to: "revalidations#create"

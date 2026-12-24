@@ -35,6 +35,12 @@ class Rack::Attack
     client_ip(req) if req.post? && req.path == "/api/v1/contacts"
   end
 
+  # 来場者カウンターの加算: 1 時間あたり 60 回 / 利用者の IP。
+  # ブラウザは 1 日 1 回しか数えないが、大学などで同じ IP を共有する人のために余裕を持たせる
+  throttle("api/visits/ip", limit: 60, period: 1.hour) do |req|
+    client_ip(req) if req.post? && req.path == "/api/v1/visits"
+  end
+
   # 管理 API: トークン総当たり対策。1 分あたり 10 回 / IP
   throttle("api/admin/ip", limit: 10, period: 1.minute) do |req|
     req.ip if req.path.start_with?("/api/v1/admin/")

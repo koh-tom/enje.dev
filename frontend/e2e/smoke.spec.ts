@@ -37,3 +37,19 @@ test("再検証ルートは秘密が違えば 401", async ({ request }) => {
   });
   expect(response.status()).toBe(401);
 });
+
+test("フッターの来場者カウンターは同じブラウザで再読み込みしても増えない", async ({
+  page,
+}) => {
+  const counter = page.getByText(/^来場者数 \d+ 人/);
+  const total = async () =>
+    Number((await counter.textContent())?.match(/来場者数 (\d+) 人/)?.[1]);
+
+  await page.goto("/");
+  await expect(counter).toBeAttached();
+  const first = await total();
+
+  await page.reload();
+  await expect(counter).toBeAttached();
+  expect(await total()).toBe(first);
+});

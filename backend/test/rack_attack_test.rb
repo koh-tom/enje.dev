@@ -63,4 +63,13 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     assert from_frontend.call("frontend-api-secret")
     assert_not from_frontend.call(SECRET)
   end
+
+  test "来場者数の加算は利用者の IP ごとに 1 時間 60 回まで" do
+    60.times { post api_v1_visits_url, headers: frontend("198.51.100.1"), as: :json }
+    post api_v1_visits_url, headers: frontend("198.51.100.2"), as: :json
+    assert_response :created
+
+    post api_v1_visits_url, headers: frontend("198.51.100.1"), as: :json
+    assert_response :too_many_requests
+  end
 end

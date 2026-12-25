@@ -9,6 +9,13 @@ describe("buildMetadata", () => {
     expect(meta.openGraph?.title).toBe("Blog | enje.dev");
   });
 
+  it("どのページにも RSS フィードへのリンクを付ける", () => {
+    const meta = buildMetadata({ title: "About", path: "/about" });
+    expect(meta.alternates?.types).toEqual({
+      "application/rss+xml": "https://enje.dev/feed.xml",
+    });
+  });
+
   it("記事は article 型と日付を持つ", () => {
     const meta = buildMetadata({
       title: "t",

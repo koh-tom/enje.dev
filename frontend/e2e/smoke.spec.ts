@@ -38,20 +38,22 @@ test("再検証ルートは秘密が違えば 401", async ({ request }) => {
   expect(response.status()).toBe(401);
 });
 
-test("フッターの来場者カウンターは同じブラウザで再読み込みしても増えない", async ({
+test("フッターの来場者カウンターは同じブラウザで再読み込みしても数え直さない", async ({
   page,
 }) => {
-  const counter = page.getByText(/^来場者数 \d+ 人/);
-  const total = async () =>
-    Number((await counter.textContent())?.match(/来場者数 (\d+) 人/)?.[1]);
+  // 総数は並列に動くほかのテストでも増えるので、数で比べず送ったリクエストで確かめる
+  const visitRequest = () =>
+    page.waitForRequest((req) => req.url().endsWith("/api/visits"));
 
+  const first = visitRequest();
   await page.goto("/");
-  await expect(counter).toBeAttached();
-  const first = await total();
+  expect((await first).method()).toBe("POST");
+  await expect(page.getByText(/^来場者数 \d+ 人/)).toBeAttached();
 
+  const second = visitRequest();
   await page.reload();
-  await expect(counter).toBeAttached();
-  expect(await total()).toBe(first);
+  expect((await second).method()).toBe("GET");
+  await expect(page.getByText(/^来場者数 \d+ 人/)).toBeAttached();
 });
 
 test("RSS フィードを配信する", async ({ request }) => {

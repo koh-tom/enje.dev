@@ -24,7 +24,7 @@ class MarkdownRenderer
     h1 h2 h3 h4 h5 h6 blockquote ul ol li dl dt dd a img span div
     table thead tbody tfoot tr th td caption figure figcaption details summary
   ].freeze
-  ALLOWED_ATTRIBUTES = %w[href src alt title id class lang dir width height start colspan rowspan align open tabindex].freeze
+  ALLOWED_ATTRIBUTES = %w[href src alt title id class lang dir width height start colspan rowspan align open tabindex data-lang].freeze
 
   def initialize(markdown)
     @markdown = markdown.to_s
@@ -39,11 +39,22 @@ class MarkdownRenderer
       syntax_highlighter_opts: { formatter: CodeFormatter },
       auto_ids: true
     )
-    html = sanitize(document.to_html)
+    html = sanitize(label_code_languages(document.to_html))
     Result.new(html:, toc: extract_toc(html), excerpt: extract_excerpt(html))
   end
 
   private
+
+  # kramdown の <div class="language-ruby highlighter-rouge"> に data-lang="ruby" を足す。
+  # frontend はこれを見てコードブロックの右上に言語名を出す
+  def label_code_languages(html)
+    fragment = Nokogiri::HTML5.fragment(html)
+    fragment.css("div.highlighter-rouge").each do |node|
+      language = node["class"].to_s[/\blanguage-([\w+#-]+)/, 1]
+      node["data-lang"] = language if language && language != "plaintext"
+    end
+    fragment.to_html
+  end
 
   def sanitize(html)
     Rails::HTML5::SafeListSanitizer.new.sanitize(html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)

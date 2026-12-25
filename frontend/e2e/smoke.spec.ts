@@ -53,3 +53,12 @@ test("フッターの来場者カウンターは同じブラウザで再読み�
   await expect(counter).toBeAttached();
   expect(await total()).toBe(first);
 });
+
+test("RSS フィードを配信する", async ({ request }) => {
+  const response = await request.get("/feed.xml");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("application/rss+xml");
+  const xml = await response.text();
+  expect(xml).toContain('<rss version="2.0"');
+  expect(xml).toContain("/blog/hello-fpga</link>");
+});

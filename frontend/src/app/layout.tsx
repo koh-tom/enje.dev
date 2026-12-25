@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Caveat, JetBrains_Mono, Zen_Kurenaido } from "next/font/google";
 import { ThemeProvider } from "next-themes";
@@ -76,6 +77,8 @@ export default function RootLayout({
           </main>
           <Footer />
         </ThemeProvider>
+        {/* アクセス解析（Vercel Web Analytics）。Cookie を使わず、スクリプトも同じドメインから読む */}
+        <Analytics />
       </body>
     </html>
   );

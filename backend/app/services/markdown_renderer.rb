@@ -7,12 +7,13 @@ require "rouge"
 class MarkdownRenderer
   Result = Data.define(:html, :toc, :excerpt)
 
-  # Rouge の出力を <pre class="highlight"><code> で包む（HTMLLegacy の代替）
+  # Rouge の出力を <pre class="highlight"><code> で包む（HTMLLegacy の代替）。
+  # 長い行は横にスクロールするので、キーボードでも動かせるよう tabindex を付ける
   class CodeFormatter < Rouge::Formatters::HTML
     def initialize(_opts = {}) = super()
 
     def stream(tokens, &block)
-      yield %(<pre class="highlight"><code>)
+      yield %(<pre class="highlight" tabindex="0"><code>)
       super
       yield "</code></pre>"
     end
@@ -23,7 +24,7 @@ class MarkdownRenderer
     h1 h2 h3 h4 h5 h6 blockquote ul ol li dl dt dd a img span div
     table thead tbody tfoot tr th td caption figure figcaption details summary
   ].freeze
-  ALLOWED_ATTRIBUTES = %w[href src alt title id class lang dir width height start colspan rowspan align open].freeze
+  ALLOWED_ATTRIBUTES = %w[href src alt title id class lang dir width height start colspan rowspan align open tabindex].freeze
 
   def initialize(markdown)
     @markdown = markdown.to_s

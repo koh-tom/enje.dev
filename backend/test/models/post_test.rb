@@ -29,7 +29,7 @@ class PostTest < ActiveSupport::TestCase
   test "保存時に Markdown が HTML に変換され目次と読了時間が付く" do
     post = Post.create!(slug: "render", title: "t", body_markdown: "## 節\n\n本文。\n\n```ruby\nputs 1\n```")
     assert_includes post.body_html, '<h2 id="節">節</h2>'
-    assert_includes post.body_html, '<pre class="highlight">'
+    assert_includes post.body_html, '<pre class="highlight" tabindex="0">'
     assert_equal [ { "id" => "節", "level" => 2, "text" => "節" } ], post.toc
     assert_equal "本文。", post.excerpt
     assert_equal 1, post.reading_time

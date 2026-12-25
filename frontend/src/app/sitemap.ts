@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { unstable_rethrow } from "next/navigation";
 import { getPosts, getProjects } from "@/lib/api";
 import { SITE } from "@/lib/seo";
 
@@ -20,6 +21,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.8,
   }));
 
+  try {
+    entries.push(...(await contentEntries()));
+  } catch (error) {
+    // API に届かなくても、固定ページだけのサイトマップは正しいので 500 にしない。
+    // ビルド中の「アクセス時の描画に回す」合図（Next.js の内部エラー）は握りつぶさない
+    unstable_rethrow(error);
+    console.error(error);
+  }
+  return entries;
+}
+
+/** 記事と制作物の URL。Rails から取る */
+async function contentEntries(): Promise<MetadataRoute.Sitemap> {
+  const entries: MetadataRoute.Sitemap = [];
   // 記事は全ページ分をたどる
   let page = 1;
   let totalPages = 1;

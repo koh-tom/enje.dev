@@ -50,7 +50,11 @@ export function buildMetadata({
   return {
     title: title ?? SITE.title,
     description,
-    alternates: { canonical: url },
+    // alternates は子ページで丸ごと置き換わるので、RSS も毎ページ書く
+    alternates: {
+      canonical: url,
+      types: { "application/rss+xml": `${SITE.url}/feed.xml` },
+    },
     robots: noIndex ? { index: false, follow: false } : undefined,
     openGraph: {
       title: fullTitle,

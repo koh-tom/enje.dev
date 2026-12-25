@@ -250,7 +250,29 @@
   }
 
   .prose-hand .highlighter-rouge {
+    position: relative;
     margin-top: 1.5em;
+  }
+
+  /* 言語名（Rails が data-lang に入れる）を右上に、付箋のように出す */
+  .prose-hand .highlighter-rouge[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0 0.5rem;
+    border-bottom: 1px solid var(--ink);
+    border-left: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  /* 言語名と 1 行目が重ならないよう、上に言語名の分だけ余白をとる */
+  .prose-hand .highlighter-rouge[data-lang] pre.highlight {
+    padding-top: 1.75rem;
   }
 
   .prose-hand pre.highlight {

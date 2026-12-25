@@ -19,7 +19,7 @@ export const posts = [
     updated_at: now,
     tags: [tags[0]],
     body_html:
-      '<h2 id="はじめに">はじめに</h2><p>本文です。</p><div class="language-verilog highlighter-rouge"><pre class="highlight"><code><span class="k">module</span> blink;</code></pre></div><h2 id="まとめ">まとめ</h2><p>おわり。</p>',
+      '<h2 id="はじめに">はじめに</h2><p>本文です。</p><div class="language-verilog highlighter-rouge" data-lang="verilog"><pre class="highlight" tabindex="0"><code><span class="k">module</span> blink<span class="p">(</span><span class="kt">input</span> <span class="n">clk</span><span class="p">,</span> <span class="kt">output</span> <span class="kt">reg</span> <span class="n">led</span><span class="p">);</span> <span class="c1">// 1 秒ごとに点滅させる、とても長い行のコメントで横スクロールを確かめる</span></code></pre></div><h2 id="まとめ">まとめ</h2><p>おわり。</p>',
     toc: [
       { id: "はじめに", level: 2, text: "はじめに" },
       { id: "まとめ", level: 2, text: "まとめ" },

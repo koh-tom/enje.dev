@@ -62,3 +62,13 @@ test("RSS フィードを配信する", async ({ request }) => {
   expect(xml).toContain('<rss version="2.0"');
   expect(xml).toContain("/blog/hello-fpga</link>");
 });
+
+test("スマホ幅で長いコードがあっても記事ページは横に広がらない", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/blog/hello-fpga");
+  await expect(page.locator("pre.highlight")).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(390);
+});

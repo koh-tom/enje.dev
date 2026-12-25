@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Pagination } from "@/components/blog/Pagination";
 import { PostList } from "@/components/blog/PostList";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon } from "@/components/ui/Icon";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { TagLink } from "@/components/ui/Tag";
 import { getPosts, getTags } from "@/lib/api";
@@ -50,29 +51,38 @@ export default async function BlogPage({
       <SectionTitle as="h1" sub="Blog">
         記事
       </SectionTitle>
-
-      {tags.length > 0 && (
-        <nav
-          aria-label="タグで絞り込む"
-          className="flex flex-wrap items-center gap-2"
-        >
-          <TagLink href="/blog" active={!tag}>
-            すべて
-          </TagLink>
-          {tags.map((t) => (
-            <TagLink
-              key={t.slug}
-              href={`/blog?tag=${encodeURIComponent(t.slug)}`}
-              active={tag === t.slug}
-            >
-              {t.name}
-              {t.posts_count != null && (
-                <span className="ml-1 text-xs opacity-70">{t.posts_count}</span>
-              )}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        {tags.length > 0 && (
+          <nav
+            aria-label="タグで絞り込む"
+            className="flex flex-wrap items-center gap-2"
+          >
+            <TagLink href="/blog" active={!tag}>
+              すべて
             </TagLink>
-          ))}
-        </nav>
-      )}
+            {tags.map((t) => (
+              <TagLink
+                key={t.slug}
+                href={`/blog?tag=${encodeURIComponent(t.slug)}`}
+                active={tag === t.slug}
+              >
+                {t.name}
+                {t.posts_count != null && (
+                  <span className="ml-1 text-xs opacity-70">
+                    {t.posts_count}
+                  </span>
+                )}
+              </TagLink>
+            ))}
+          </nav>
+        )}
+        <a
+          href="/feed.xml"
+          className="ml-auto inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
+        >
+          <Icon name="rss" size={16} /> RSS で購読する
+        </a>
+      </div>
 
       {posts.length === 0 ? (
         <EmptyState

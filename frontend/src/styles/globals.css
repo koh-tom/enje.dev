@@ -41,7 +41,7 @@
 :root {
   --paper: #ffffff;
   --ink: #132257;
-  --ink-soft: color-mix(in srgb, #132257 60%, transparent);
+  --ink-soft: color-mix(in srgb, #132257 68%, transparent);
   --rule: color-mix(in srgb, #132257 25%, transparent);
   --grid: color-mix(in srgb, #132257 7%, transparent);
   --mark: #132257;

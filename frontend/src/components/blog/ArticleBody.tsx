@@ -7,7 +7,9 @@ type ArticleBodyProps = { html: string };
 export function ArticleBody({ html }: ArticleBodyProps) {
   return (
     <div
-      className="prose-hand"
+      // グリッドの子は既定で中身より縮まないので、長いコードがあるとページごと横に広がる。
+      // min-w-0 で縮めて、コードブロックの中だけを横スクロールさせる
+      className="prose-hand min-w-0"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: Rails 側でサニタイズ済み（docs/ARCHITECTURE.md）
       dangerouslySetInnerHTML={{ __html: html }}
     />

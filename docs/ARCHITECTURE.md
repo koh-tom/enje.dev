@@ -143,6 +143,21 @@ enje.dev/
 
 `website` は honeypot。値が入っていれば 422。
 
+### Visit（来場者カウンター）
+
+```json
+{ "data": { "total": 1234, "today": 5, "yesterday": 7 } }
+```
+
+- 日ごと（東京時間）に 1 行の `visit_counts` に数える。IP など訪問者を見分ける情報は保存しない。
+- 同じ人を何度も数えないのはブラウザの役目。FE の `VisitorCounter` は localStorage に「数えた日」を覚え、その日 1 回だけ `POST` し、ほかは `GET` する。localStorage が使えないブラウザでは数えない。
+- ブラウザは CSP で外部に接続できないので、FE の `/api/visits`（Route Handler）が Rails を代わりに呼ぶ。Rails に届かなければ 503 を返し、カウンターは何も出さない。
+
+## 計測と配信
+
+- アクセス解析は Vercel Web Analytics（`@vercel/analytics`）。Cookie を使わず、スクリプトと送信先は同じドメイン（`/_vercel/insights/*`）なので CSP を変えずに済む。Vercel のダッシュボードで Analytics を有効にすると記録が始まる。
+- `/feed.xml` で新しい記事 20 件の RSS 2.0 を配信する（ISR 1 時間）。全ページの `<head>` に `rel="alternate"` のリンクを入れる。
+
 ## キャッシュ戦略
 
 - FE の fetch は `next: { tags: ["posts"] }` のようにタグ付けし、`revalidate` は 1 時間。

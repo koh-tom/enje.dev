@@ -270,17 +270,17 @@
     line-height: 1.6;
   }
 
-  /* 言語名と 1 行目が重ならないよう、上に言語名の分だけ余白をとる */
-  .prose-hand .highlighter-rouge[data-lang] pre.highlight {
-    padding-top: 1.75rem;
-  }
-
   .prose-hand pre.highlight {
     overflow-x: auto;
     padding: 1rem 1.25rem;
     border: 2px solid var(--ink);
     font-size: 0.875rem;
     line-height: 1.7;
+  }
+
+  /* 言語名と 1 行目が重ならないよう、上に言語名の分だけ余白をとる */
+  .prose-hand .highlighter-rouge[data-lang] pre.highlight {
+    padding-top: 1.75rem;
   }
 
   /*

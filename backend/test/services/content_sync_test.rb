@@ -126,4 +126,30 @@ class ContentSyncTest < ActiveSupport::TestCase
     assert lint_post("cover_image: //example.com/a.png").any? { _1.include?("/ で始まる") }
     assert lint_post("cover_image: /images/nope.png").any? { _1.include?("画像がありません") }
   end
+
+  test "Markdown が同じでも、古い版で描いた本文は同期で描き直す" do
+    write_post("2026-01-02-code.md", "---\ntitle: t\ntags: []\n---\n\n```ruby\nputs 1\n```\n")
+    sync = ContentSync.new(root: @root)
+    sync.call
+    post = Post.find_by!(slug: "code")
+    post.update_columns(body_html: "<p>古い</p>", rendered_version: 0)
+
+    sync.call
+
+    post.reload
+    assert_equal MarkdownRenderer::VERSION, post.rendered_version
+    assert_includes post.body_html, 'data-lang="ruby"'
+  end
+
+  test "最新の版で描いた本文は、Markdown が同じなら描き直さない" do
+    write_post("2026-01-02-same.md", "---\ntitle: t\ntags: []\n---\n本文")
+    sync = ContentSync.new(root: @root)
+    sync.call
+    post = Post.find_by!(slug: "same")
+    post.update_columns(body_html: "<p>そのまま</p>")
+
+    sync.call
+
+    assert_equal "<p>そのまま</p>", post.reload.body_html
+  end
 end

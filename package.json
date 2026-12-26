@@ -26,9 +26,9 @@
     "turbo": "^2.11.17"
   },
   "dependencies": {
-    "postcss": "^8.5.34"
+    "postcss": "^8.5.35"
   },
   "overrides": {
-    "postcss": "^8.5.34"
+    "postcss": "^8.5.35"
   }
 }

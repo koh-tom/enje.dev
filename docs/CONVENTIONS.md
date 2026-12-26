@@ -64,6 +64,8 @@
 
 - 変換は `kramdown` + `rouge`（シンタックスハイライト）。出力は `Rails::HTML5::SafeListSanitizer` を通す。
 - `content:sync` は `slug` をキーに upsert し、削除された Markdown は `unpublish` する（物理削除しない）。
+- `MarkdownRenderer` の出力（HTML の形、許すタグや属性）を変えたら `MarkdownRenderer::VERSION` を上げる。保存済みの本文は Markdown が変わったときしか描き直さないので、上げないと既存の記事に変更が届かない。上げれば次の `content:sync`（デプロイ時）で描き直される。
+- コードブロックは `<div class="language-xxx highlighter-rouge" data-lang="xxx"><pre class="highlight" tabindex="0">` で出す。frontend は `data-lang` で言語名を出す。
 
 ### テスト
 

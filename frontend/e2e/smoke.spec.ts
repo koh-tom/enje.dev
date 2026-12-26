@@ -74,3 +74,16 @@ test("スマホ幅で長いコードがあっても記事ページは横に広�
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
+
+test("記事のコードブロックはボタンでコピーできる", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/blog/hello-fpga");
+  const button = page.getByRole("button", { name: "コピー" });
+  await button.click();
+  await expect(button).toHaveText("コピーしました");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("module blink");
+});

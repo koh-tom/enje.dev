@@ -7,7 +7,8 @@ class Post < ApplicationRecord
   validates :title, presence: true
   validates :published_at, presence: true, if: :published?
 
-  before_save :render_markdown, if: :will_save_change_to_body_markdown?
+  # Markdown が変わったときに加え、描いた MarkdownRenderer が古いときも描き直す
+  before_save :render_markdown, if: -> { will_save_change_to_body_markdown? || rendered_version != MarkdownRenderer::VERSION }
 
   scope :published, -> { where(status: :published).where(published_at: ..Time.current) }
   scope :newest_first, -> { order(published_at: :desc, id: :desc) }
@@ -50,5 +51,6 @@ class Post < ApplicationRecord
     self.toc = rendered.toc
     self.reading_time = ReadingTime.minutes(body_markdown)
     self.excerpt = rendered.excerpt if excerpt.blank?
+    self.rendered_version = MarkdownRenderer::VERSION
   end
 end

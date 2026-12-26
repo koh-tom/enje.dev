@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_113000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_101500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -37,6 +37,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_113000) do
     t.string "title", null: false
     t.jsonb "toc", default: [], null: false
     t.datetime "updated_at", null: false
+    t.integer "rendered_version", default: 0, null: false
     t.index ["slug"], name: "index_posts_on_slug", unique: true
     t.index ["status", "published_at"], name: "index_posts_on_status_and_published_at"
   end
@@ -57,6 +58,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_113000) do
     t.string "summary", default: "", null: false
     t.string "tech_stack", default: [], null: false, array: true
     t.datetime "updated_at", null: false
+    t.integer "rendered_version", default: 0, null: false
     t.index ["slug"], name: "index_projects_on_slug", unique: true
     t.index ["status", "position"], name: "index_projects_on_status_and_position"
   end

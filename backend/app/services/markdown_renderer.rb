@@ -7,6 +7,10 @@ require "rouge"
 class MarkdownRenderer
   Result = Data.define(:html, :toc, :excerpt)
 
+  # 出力する HTML を変えたら上げる。保存済みの記事・プロジェクトは、Markdown が同じでも
+  # この版が古ければ次の保存（content:sync）で描き直される
+  VERSION = 2
+
   # Rouge の出力を <pre class="highlight"><code> で包む（HTMLLegacy の代替）。
   # 長い行は横にスクロールするので、キーボードでも動かせるよう tabindex を付ける
   class CodeFormatter < Rouge::Formatters::HTML

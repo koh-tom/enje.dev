@@ -283,6 +283,31 @@
     padding-top: 1.75rem;
   }
 
+  /* コピーボタン（CodeCopyButtons が足す）。右下に、言語名と同じ付箋の形で置く */
+  .prose-hand .highlighter-rouge.has-copy pre.highlight {
+    padding-bottom: 2rem;
+  }
+
+  .prose-hand .code-copy {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0 0.5rem;
+    border-top: 1px solid var(--ink);
+    border-left: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    cursor: pointer;
+  }
+
+  .prose-hand .code-copy:hover {
+    background: var(--mark);
+    color: var(--paper);
+  }
+
   /*
    * rouge のトークン。色を増やせないので太さ・斜体・濃さで区別する
    *   k*: キーワード / s*: 文字列 / c*: コメント / m*: 数値 / n*: 名前

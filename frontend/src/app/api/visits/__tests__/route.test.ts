@@ -12,6 +12,20 @@ vi.mock("@/lib/api", () => ({ getVisits, countVisit }));
 
 const summary = { total: 10, today: 2, yesterday: 3 };
 
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
+function visit(headers: Record<string, string> = {}) {
+  return new Request("https://enje.dev/api/visits", {
+    method: "POST",
+    headers: {
+      "user-agent": BROWSER_UA,
+      "sec-fetch-site": "same-origin",
+      ...headers,
+    },
+  });
+}
+
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   getVisits.mockReset();
@@ -29,7 +43,7 @@ describe("/api/visits", () => {
 
   it("POST は利用者の IP を付けて数え、201 を返す", async () => {
     countVisit.mockResolvedValue(summary);
-    const response = await POST();
+    const response = await POST(visit());
     expect(response.status).toBe(201);
     expect(countVisit).toHaveBeenCalledWith({ clientIp: "198.51.100.1" });
   });
@@ -38,6 +52,23 @@ describe("/api/visits", () => {
     getVisits.mockRejectedValue(new Error("down"));
     countVisit.mockRejectedValue(new Error("down"));
     expect((await GET()).status).toBe(503);
-    expect((await POST()).status).toBe(503);
+    expect((await POST(visit())).status).toBe(503);
+  });
+
+  it("クローラーからの POST は数えず、いまの数を返す", async () => {
+    getVisits.mockResolvedValue(summary);
+    const response = await POST(
+      visit({ "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" }),
+    );
+    expect(response.status).toBe(200);
+    expect(countVisit).not.toHaveBeenCalled();
+    expect(await response.json()).toEqual({ data: summary });
+  });
+
+  it("ほかのサイトからの POST は数えない", async () => {
+    getVisits.mockResolvedValue(summary);
+    const response = await POST(visit({ "sec-fetch-site": "cross-site" }));
+    expect(response.status).toBe(200);
+    expect(countVisit).not.toHaveBeenCalled();
   });
 });

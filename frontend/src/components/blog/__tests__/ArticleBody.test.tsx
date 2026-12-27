@@ -25,6 +25,7 @@ describe("ArticleBody", () => {
     render(<ArticleBody html={html} />);
 
     const button = screen.getByRole("button", { name: "コピー" });
+    expect(button).toHaveAttribute("aria-live", "polite");
     await act(async () => button.click());
     expect(writeText).toHaveBeenCalledWith("puts 1\n");
     expect(button).toHaveTextContent("コピーしました");

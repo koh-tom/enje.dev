@@ -30,6 +30,8 @@ export function CodeCopyButtons({
       button.type = "button";
       button.className = "code-copy";
       button.textContent = LABEL;
+      // 押したあと文字が「コピーしました」に変わったことを読み上げてもらう
+      button.setAttribute("aria-live", "polite");
       let timer: ReturnType<typeof setTimeout> | undefined;
       button.addEventListener("click", async () => {
         try {

@@ -57,15 +57,18 @@ jobs:
         run: bun run test
       - name: Design check
         run: bun run check:design
-      - name: Build
-        run: |
-          bun run mock:api &
-          sleep 1
-          bun run build
-        env:
-          API_URL: http://localhost:3000/api/v1
-          NEXT_PUBLIC_SITE_URL: https://enje.dev
-          REVALIDATE_SECRET: ci-dummy-secret
+      # E2E はモック API を立てて本番ビルドを起動するので、ビルドの確認も兼ねる
+      - name: Install Playwright browser
+        run: bunx playwright install --with-deps chromium
+      - name: Build and E2E
+        run: bun run test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: frontend/test-results
+          retention-days: 7
 
   backend:
     needs: changes

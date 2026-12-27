@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLikelyBot } from "@/lib/visit-guard";
+import { isLikelyBot, isSameOriginRequest } from "@/lib/visit-guard";
 
 describe("isLikelyBot", () => {
   it.each([
@@ -24,5 +24,38 @@ describe("isLikelyBot", () => {
 
   it("User-Agent が無ければ数えない", () => {
     expect(isLikelyBot(null)).toBe(true);
+  });
+});
+
+describe("isSameOriginRequest", () => {
+  const site = "https://enje.dev";
+
+  it("Sec-Fetch-Site が same-origin なら数える", () => {
+    const headers = new Headers({ "sec-fetch-site": "same-origin" });
+    expect(isSameOriginRequest(headers, site)).toBe(true);
+  });
+
+  it.each(["cross-site", "same-site", "none"])(
+    "Sec-Fetch-Site が %s なら数えない",
+    (value) => {
+      const headers = new Headers({ "sec-fetch-site": value });
+      expect(isSameOriginRequest(headers, site)).toBe(false);
+    },
+  );
+
+  it("Sec-Fetch-Site が無ければ Origin で見る", () => {
+    expect(
+      isSameOriginRequest(new Headers({ origin: "https://enje.dev" }), site),
+    ).toBe(true);
+    expect(
+      isSameOriginRequest(
+        new Headers({ origin: "https://evil.example" }),
+        site,
+      ),
+    ).toBe(false);
+  });
+
+  it("どちらも無ければ数えない", () => {
+    expect(isSameOriginRequest(new Headers(), site)).toBe(false);
   });
 });

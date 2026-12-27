@@ -152,6 +152,7 @@ enje.dev/
 - 日ごと（東京時間）に 1 行の `visit_counts` に数える。IP など訪問者を見分ける情報は保存しない。
 - 同じ人を何度も数えないのはブラウザの役目。FE の `VisitorCounter` は localStorage に「数えた日」を覚え、その日 1 回だけ `POST` し、ほかは `GET` する。localStorage が使えないブラウザでは数えない。
 - ブラウザは CSP で外部に接続できないので、FE の `/api/visits`（Route Handler）が Rails を代わりに呼ぶ。Rails に届かなければ 503 を返し、カウンターは何も出さない。
+- FE の `/api/visits` は、User-Agent がクローラー（Googlebot、Lighthouse、curl など）のものか、ほかのサイトからの呼び出し（`Sec-Fetch-Site` が `same-origin` でない。無ければ `Origin` で見る）なら数えず、いまの数を 200 で返す（`lib/visit-guard.ts`）。
 
 ## 計測と配信
 

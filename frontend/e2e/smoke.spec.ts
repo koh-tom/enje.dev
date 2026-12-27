@@ -47,7 +47,10 @@ test("フッターの来場者カウンターは同じブラウザで再読み�
 
   const first = visitRequest();
   await page.goto("/");
-  expect((await first).method()).toBe("POST");
+  const counted = await first;
+  expect(counted.method()).toBe("POST");
+  // 201 は数えた、200 はクローラーなどとみなして数えなかった
+  expect((await counted.response())?.status()).toBe(201);
   await expect(page.getByText(/^来場者数 \d+ 人/)).toBeAttached();
 
   const second = visitRequest();

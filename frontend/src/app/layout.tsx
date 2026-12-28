@@ -77,8 +77,9 @@ export default function RootLayout({
           </main>
           <Footer />
         </ThemeProvider>
-        {/* アクセス解析（Vercel Web Analytics）。Cookie を使わず、スクリプトも同じドメインから読む */}
-        <Analytics />
+        {/* アクセス解析（Vercel Web Analytics）。Cookie を使わず、スクリプトも同じドメインから読む。
+            スクリプトは Vercel だけが配るので、それ以外（手元や Docker）では出さない（404 とコンソールのエラーになる） */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

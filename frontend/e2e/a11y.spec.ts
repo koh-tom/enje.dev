@@ -11,6 +11,7 @@ const pages = [
   "/portfolio/enje-dev",
   "/gallery",
   "/contact",
+  "/blog/no-such-post",
 ];
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -36,4 +37,18 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(results.passes.length).toBeGreaterThan(10);
     });
   }
+}
+
+// スマホ幅ではメニューの出し方などが変わるので、主なページをもう一度見る
+for (const path of ["/", "/blog/hello-fpga", "/contact"]) {
+  test(`${path} にスマホ幅でもアクセシビリティの違反が無い`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
 }

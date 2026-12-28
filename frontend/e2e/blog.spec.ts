@@ -30,3 +30,21 @@ test("記事一覧から RSS フィードへ移れる", async ({ page }) => {
     .getAttribute("href");
   expect(href).toBe("/feed.xml");
 });
+
+test("記事ページの目次は見出しへ、前後のリンクは隣の記事へ移る", async ({
+  page,
+}) => {
+  await page.goto("/blog/hello-fpga");
+  await page
+    .getByRole("navigation", { name: "目次" })
+    .getByRole("link", { name: "まとめ" })
+    .click();
+  await expect(page).toHaveURL(/#%E3%81%BE%E3%81%A8%E3%82%81$|#まとめ$/);
+  await expect(page.getByRole("heading", { name: "まとめ" })).toBeInViewport();
+
+  await page.getByRole("link", { name: /前の記事/ }).click();
+  await expect(page).toHaveURL(/\/blog\/rails-api$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Rails を API モードで使う" }),
+  ).toBeVisible();
+});

@@ -42,6 +42,8 @@
 
 - 単体: Vitest。`lib/` を優先して書く（`bun run test`）。
 - E2E: Playwright。`scripts/mock-api.ts` を API の代わりに立て、ビルドした Next.js に対してスモークを流す（`bun run test:e2e`、初回は `bunx playwright install chromium`）。
+- E2E にはアクセシビリティの検査（`e2e/a11y.spec.ts`、axe で WCAG 2.2 AA、ライトとダークとスマホ幅）と、主要ページでコンソールにエラーが出ないことの確認を入れている。ページを足したら両方の一覧に足す。CI の frontend ジョブで毎回流れる。
+- 部品のテストは testing-library。描いた部品は `vitest.setup.ts` で毎回片付ける。
 - API の契約を変えたら `scripts/fixtures/api.ts` も更新する。
 
 ## Backend

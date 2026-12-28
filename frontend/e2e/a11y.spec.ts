@@ -21,6 +21,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
+      // notFound() の 404 は、Next.js がサーバーからは中身の無いエラー用の枠（lang も無い）を返し、
+      // ブラウザ側で 404 ページを描く。描き終わって lang が付くのを待ってから検査する
+      await expect(page.locator("html")).toHaveAttribute("lang", "ja");
       // next-themes が OS の設定を読んで html に dark を付けるまで待つ
       const html = page.locator("html");
       if (colorScheme === "dark") await expect(html).toHaveClass(/\bdark\b/);
@@ -46,6 +49,7 @@ for (const path of ["/", "/blog/hello-fpga", "/contact"]) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("lang", "ja");
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();

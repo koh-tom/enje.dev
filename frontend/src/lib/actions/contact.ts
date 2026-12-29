@@ -49,6 +49,17 @@ export async function submitContact(
     await sendContact(parsed.data, { clientIp: await clientIp() });
     return { status: "sent" };
   } catch (error) {
+    if (error instanceof ApiError && error.code === "forbidden") {
+      // Rails が frontend の秘密を受け付けなかった。利用者ではなく設定の問題なので、ログで気づけるようにする
+      console.error(
+        "お問い合わせを Rails に断られました。FRONTEND_API_SECRET が backend と合っているか確かめてください",
+      );
+    } else if (
+      !(error instanceof ApiError) ||
+      !["rate_limited", "unavailable"].includes(error.code)
+    ) {
+      console.error(error);
+    }
     const message =
       error instanceof ApiError && error.code === "rate_limited"
         ? "送信回数が多すぎます。しばらく待ってから再度お試しください"

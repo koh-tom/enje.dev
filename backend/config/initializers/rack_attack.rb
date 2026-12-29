@@ -6,18 +6,8 @@
 class Rack::Attack
   Rack::Attack.cache.store = Rails.cache
 
-  # X-Frontend-Secret と照合する秘密。ISR 再検証の REVALIDATE_SECRET とは分ける。
-  # 未設定の環境（分ける前の設定のまま）では REVALIDATE_SECRET を使う
-  def self.frontend_secret
-    ENV["FRONTEND_API_SECRET"].presence || ENV["REVALIDATE_SECRET"]
-  end
-
-  # Next.js のサーバーからのリクエストか
-  def self.from_frontend?(req)
-    secret = frontend_secret
-    given = req.get_header("HTTP_X_FRONTEND_SECRET")
-    secret.present? && given.present? && ActiveSupport::SecurityUtils.secure_compare(given, secret)
-  end
+  # Next.js のサーバーからのリクエストか（照合は FrontendRequest）
+  def self.from_frontend?(req) = FrontendRequest.verified?(req)
 
   # レート制限に使う利用者の IP
   def self.client_ip(req)

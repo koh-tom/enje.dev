@@ -54,4 +54,11 @@ class Api::V1::ContactsControllerTest < ActionDispatch::IntegrationTest
     post api_v1_contacts_url, params: {}, as: :json
     assert_response :unprocessable_content
   end
+
+  test "秘密を設定した環境では、frontend を通さないお問い合わせを断る" do
+    with_frontend_secret do
+      post api_v1_contacts_url, params: { contact: VALID }, as: :json
+      assert_response :forbidden
+    end
+  end
 end

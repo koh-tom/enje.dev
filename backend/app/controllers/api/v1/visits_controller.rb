@@ -2,6 +2,8 @@ module Api
   module V1
     # 来場者カウンター。数えるかどうか（1 日 1 回か）はブラウザ側で判定する
     class VisitsController < ApplicationController
+      before_action :require_frontend!, only: :create
+
       # GET /api/v1/visits
       def show
         response.cache_control.replace(no_store: true)

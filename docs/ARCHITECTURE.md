@@ -63,9 +63,9 @@ enje.dev/
 | GET | `/tags` | 不要 | 公開記事を持つタグ一覧（記事数付き） |
 | GET | `/projects` | 不要 | プロジェクト一覧（`position` 順） |
 | GET | `/projects/:slug` | 不要 | プロジェクト詳細 |
-| POST | `/contacts` | 不要（1 時間 5 回 / IP） | お問い合わせ送信。202 を返す |
+| POST | `/contacts` | `X-Frontend-Secret`（1 時間 5 回 / IP） | お問い合わせ送信。202 を返す。秘密が合わなければ 403 |
 | GET | `/visits` | 不要 | 来場者数 `{ "data": { "total", "today", "yesterday" } }`。キャッシュさせない |
-| POST | `/visits` | 不要（1 時間 60 回 / IP） | 今日の来場者数を 1 増やし、増えた後の数を 201 で返す。1 日 1 回だけ呼ぶのはブラウザ側の責任 |
+| POST | `/visits` | `X-Frontend-Secret`（1 時間 60 回 / IP） | 今日の来場者数を 1 増やし、増えた後の数を 201 で返す。1 日 1 回だけ呼ぶのはブラウザ側の責任。秘密が合わなければ 403 |
 | POST | `/admin/revalidate` | Bearer | FE の ISR キャッシュを破棄。`{ "tags": ["posts"] }` |
 | POST | `/admin/sync` | Bearer | `content/` を DB に反映してキャッシュを破棄 |
 | GET | `/up` | 不要 | ヘルスチェック |
@@ -153,6 +153,7 @@ enje.dev/
 - 同じ人を何度も数えないのはブラウザの役目。FE の `VisitorCounter` は localStorage に「数えた日」を覚え、その日 1 回だけ `POST` し、ほかは `GET` する。localStorage が使えないブラウザでは数えない。
 - ブラウザは CSP で外部に接続できないので、FE の `/api/visits`（Route Handler）が Rails を代わりに呼ぶ。Rails に届かなければ 503 を返し、カウンターは何も出さない。
 - FE の `/api/visits` は、User-Agent がクローラー（Googlebot、Lighthouse、curl など）のものか、ほかのサイトからの呼び出し（`Sec-Fetch-Site` が `same-origin` でない。無ければ `Origin` で見る）なら数えず、いまの数を 200 で返す（`lib/visit-guard.ts`）。
+- 書き込みの API（`POST /contacts` `POST /visits`）は、`X-Frontend-Secret` が `FRONTEND_API_SECRET`（未設定なら `REVALIDATE_SECRET`）と合うときだけ受ける（`FrontendRequest`）。Rails を直接呼んで FE の判定（honeypot、クローラー除け）を素通りされないようにするため。秘密を設定していない手元とテストでは通し、本番で秘密が無ければすべて断る。
 
 ## 計測と配信
 

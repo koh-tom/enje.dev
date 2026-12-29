@@ -69,4 +69,29 @@ describe("submitContact", () => {
     expect(state.status).toBe("error");
     expect(state.message).toMatch(/送信回数/);
   });
+
+  it("Rails に秘密を断られたら、利用者には一般的な文言を出し、ログで設定の問題を知らせる", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    sendContact.mockImplementation(() => {
+      throw new ApiError(403, "forbidden", "x");
+    });
+    const state = await submitContact({ status: "idle" }, form(valid));
+    expect(state.message).toMatch(/送信に失敗しました/);
+    expect(state.values).toMatchObject(valid);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining("FRONTEND_API_SECRET"),
+    );
+    log.mockRestore();
+  });
+
+  it("想定していない失敗はログに残す", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const boom = new Error("network down");
+    sendContact.mockImplementation(() => {
+      throw boom;
+    });
+    await submitContact({ status: "idle" }, form(valid));
+    expect(log).toHaveBeenCalledWith(boom);
+    log.mockRestore();
+  });
 });

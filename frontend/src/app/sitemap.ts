@@ -13,23 +13,43 @@ const staticRoutes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const entries: MetadataRoute.Sitemap = staticRoutes.map((path) => ({
-    url: `${SITE.url}${path}`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: path === "" ? 1 : 0.8,
-  }));
-
+  let content: MetadataRoute.Sitemap = [];
   try {
-    entries.push(...(await contentEntries()));
+    content = await contentEntries();
   } catch (error) {
     // API に届かなくても、固定ページだけのサイトマップは正しいので 500 にしない。
     // ビルド中の「アクセス時の描画に回す」合図（Next.js の内部エラー）は握りつぶさない
     unstable_rethrow(error);
     console.error(error);
   }
-  return entries;
+
+  // 固定ページの更新日は、中身の一覧が変わった日（いちばん新しい記事や制作物の更新日）にする。
+  // 生成した時刻を入れると毎回「更新された」と嘘をつくことになるので、分からないページには付けない
+  const newest = (prefix: string) =>
+    latest(content.filter((e) => e.url.startsWith(`${SITE.url}${prefix}`)));
+  const lastModifiedOf: Record<string, Date | undefined> = {
+    "": latest(content),
+    "/blog": newest("/blog/"),
+    "/portfolio": newest("/portfolio/"),
+  };
+
+  const fixed: MetadataRoute.Sitemap = staticRoutes.map((path) => {
+    const lastModified = lastModifiedOf[path];
+    return {
+      url: `${SITE.url}${path}`,
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: "weekly",
+      priority: path === "" ? 1 : 0.8,
+    };
+  });
+  return [...fixed, ...content];
+}
+
+function latest(entries: MetadataRoute.Sitemap): Date | undefined {
+  const times = entries
+    .map((e) => (e.lastModified ? new Date(e.lastModified).getTime() : NaN))
+    .filter((t) => !Number.isNaN(t));
+  return times.length > 0 ? new Date(Math.max(...times)) : undefined;
 }
 
 /** 記事と制作物の URL。Rails から取る */

@@ -1,6 +1,9 @@
 module Api
   module V1
     class ContactsController < ApplicationController
+      # フォーム（Server Action）を通さずに直接送られると honeypot を素通りされるので、frontend からだけ受ける
+      before_action :require_frontend!
+
       # POST /api/v1/contacts
       def create
         unless ContactMailer.configured?

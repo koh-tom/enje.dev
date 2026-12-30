@@ -7,10 +7,6 @@ gem "pg", "~> 1.6"
 gem "puma", ">= 6.0"
 gem "json", "~> 2.15" # json 3.0 は ActiveSupport::JSON.decode と非互換
 
-# 本番のキャッシュとジョブキュー（DB バックエンド）
-gem "solid_cache"
-gem "solid_queue"
-
 # 起動高速化
 gem "bootsnap", require: false
 

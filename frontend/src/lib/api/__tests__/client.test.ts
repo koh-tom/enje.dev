@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   API_BUILD_TIMEOUT_MS,
   API_TIMEOUT_MS,
+  API_WAKE_TIMEOUT_MS,
   ApiError,
   apiGet,
   apiPost,
@@ -60,6 +61,21 @@ describe("apiGet", () => {
     expect(timeout).toHaveBeenLastCalledWith(API_BUILD_TIMEOUT_MS);
 
     vi.unstubAllEnvs();
+    timeout.mockRestore();
+  });
+
+  it("POST は指定された上限まで待ち、省略すれば通常の上限で打ち切る", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockImplementation(
+      async () => new Response(null, { status: 202 }),
+    );
+    await apiPost("/contacts", {}, z.null(), {
+      timeoutMs: API_WAKE_TIMEOUT_MS,
+    });
+    expect(timeout).toHaveBeenLastCalledWith(API_WAKE_TIMEOUT_MS);
+
+    await apiPost("/visits", {}, z.null());
+    expect(timeout).toHaveBeenLastCalledWith(API_TIMEOUT_MS);
     timeout.mockRestore();
   });
 

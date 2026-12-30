@@ -23,6 +23,12 @@ export const API_TIMEOUT_MS = 10_000;
  */
 export const API_BUILD_TIMEOUT_MS = 90_000;
 
+/**
+ * 取りこぼしたくない書き込み（お問い合わせ）の上限。Render の無料プランは眠ると
+ * 起動に 30〜60 秒かかるので、起きるのを待てる長さにする
+ */
+export const API_WAKE_TIMEOUT_MS = 60_000;
+
 function isBuildPhase() {
   return process.env.NEXT_PHASE === "phase-production-build";
 }
@@ -128,6 +134,8 @@ export async function apiGet<T extends z.ZodType>(
 type PostOptions = {
   /** 利用者の IP。Rails のレート制限に使う */
   clientIp?: string | null;
+  /** 応答を待つ上限（ミリ秒）。省略すると API_TIMEOUT_MS */
+  timeoutMs?: number;
 };
 
 /** POST。キャッシュしない */
@@ -135,7 +143,7 @@ export async function apiPost<T extends z.ZodType>(
   path: string,
   body: unknown,
   schema: T,
-  { clientIp }: PostOptions = {},
+  { clientIp, timeoutMs }: PostOptions = {},
 ): Promise<z.infer<T>> {
   const response = await fetch(buildUrl(path), {
     method: "POST",
@@ -147,7 +155,7 @@ export async function apiPost<T extends z.ZodType>(
     },
     body: JSON.stringify(body),
     cache: "no-store",
-    signal: AbortSignal.timeout(apiTimeoutMs()),
+    signal: AbortSignal.timeout(timeoutMs ?? apiTimeoutMs()),
   });
   if (!response.ok) throw await toApiError(response);
   const text = await response.text();

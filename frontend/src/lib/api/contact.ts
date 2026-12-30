@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiPost } from "./client";
+import { API_WAKE_TIMEOUT_MS, apiPost } from "./client";
 
 export const contactInputSchema = z.object({
   name: z
@@ -27,5 +27,9 @@ export async function sendContact(
   input: ContactInput,
   { clientIp }: { clientIp?: string | null } = {},
 ): Promise<void> {
-  await apiPost("/contacts", { contact: input }, z.null(), { clientIp });
+  // 眠っている Rails が起きるのを待つ。来場者数と違い、取りこぼすと送り主に失敗が返る
+  await apiPost("/contacts", { contact: input }, z.null(), {
+    clientIp,
+    timeoutMs: API_WAKE_TIMEOUT_MS,
+  });
 }

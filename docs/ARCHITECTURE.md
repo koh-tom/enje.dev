@@ -3,7 +3,7 @@
 ## 全体像
 
 ```
-[ブラウザ] ── HTTPS ──> [Next.js (Vercel)] ── HTTPS ──> [Rails API (Render)] ──> [PostgreSQL]
+[ブラウザ] ── HTTPS ──> [Next.js (Vercel)] ── HTTPS ──> [Rails API (Render)] ──> [PostgreSQL (Neon)]
                               │                               ▲
                               └── revalidateTag ◀── Webhook ──┘
 ```
@@ -63,7 +63,7 @@ enje.dev/
 | GET | `/tags` | 不要 | 公開記事を持つタグ一覧（記事数付き） |
 | GET | `/projects` | 不要 | プロジェクト一覧（`position` 順） |
 | GET | `/projects/:slug` | 不要 | プロジェクト詳細 |
-| POST | `/contacts` | `X-Frontend-Secret`（1 時間 5 回 / IP） | お問い合わせ送信。202 を返す。秘密が合わなければ 403 |
+| POST | `/contacts` | `X-Frontend-Secret`（1 時間 5 回 / IP） | お問い合わせ送信。メールをその場で送って 202 を返す。送れなければ 502（`delivery_failed`）。秘密が合わなければ 403 |
 | GET | `/visits` | 不要 | 来場者数 `{ "data": { "total", "today", "yesterday" } }`。キャッシュさせない |
 | POST | `/visits` | `X-Frontend-Secret`（1 時間 60 回 / IP） | 今日の来場者数を 1 増やし、増えた後の数を 201 で返す。1 日 1 回だけ呼ぶのはブラウザ側の責任。秘密が合わなければ 403 |
 | POST | `/admin/revalidate` | Bearer | FE の ISR キャッシュを破棄。`{ "tags": ["posts"] }` |
@@ -187,5 +187,21 @@ enje.dev/
 ## デプロイ
 
 - FE: Vercel。`output: "standalone"` は Docker 用に残すが Vercel では不要。セキュリティヘッダー（CSP など）は `next.config.ts`。
-- BE: Render の Docker デプロイ。`bin/docker-entrypoint` で `db:prepare` と `content:sync` を実行。Solid Queue は `SOLID_QUEUE_IN_PUMA=1` で Puma 内に同居。
-- DB: Render PostgreSQL 1 つ。Solid Queue / Solid Cache のテーブルも同じ DB に置く。日次バックアップを有効化。
+- BE: Render の Docker デプロイ（無料プラン）。`bin/docker-entrypoint` で `db:prepare`、`content:sync`、`content:revalidate`（FE の ISR キャッシュを破棄して、同期した中身をすぐ出させる）を実行する。
+- DB: Neon の無料プラン。Render の無料 Postgres は 30 日で期限が切れるので使わない。
+- すべて無料プランで動かす前提で、次を守る。
+  - DB を常に見張る仕組みを置かない。Neon は 5 分使われないと止まって計算時間を節約するが、ポーリングがあると止まれず、月の無料枠（100 CU 時間）を使い切って DB が止まる。そのため Solid Queue と Solid Cache は使わない。メールはリクエストの中で送り、キャッシュ（レート制限のカウンタ）は Puma のメモリに置く（Puma は 1 台）。
+  - Render は 15 分アクセスが無いと眠り、起きるのに 30〜60 秒かかる。GitHub Actions（`.github/workflows/keep-awake.yml`）が 14 分おきに `/up` を叩いて起こしておく。`/up` は DB に触れないので Neon は眠れる。無料枠は月 750 時間で、1 サービスを常に起こしておいても収まる。
+  - 眠っていた場合に備えて、お問い合わせは Rails の起動を 60 秒まで待つ（`API_WAKE_TIMEOUT_MS`）。来場者数は 10 秒で諦める（数え漏れは許す）。
+  - Vercel の関数、Render、Neon は同じ地域に置く。表示 1 回で Vercel → Render → Neon と往復するので、地域がばらばらだと遅くなる。
+
+### Neon への移し方
+
+1. Neon でプロジェクトを作る。地域は Render の backend と同じ（Render が Singapore なら AWS Singapore）にする。
+2. 接続文字列は **直接つなぐ方**（ホスト名に `-pooler` が付かない方）を使う。接続プール経由の方は Rails の prepared statements やマイグレーションと相性が悪い。`sslmode=require` は付いたままにする。
+3. Render の backend の環境変数 `DATABASE_URL` を 2 の文字列に替えて、再デプロイする。起動時の `db:prepare` がスキーマを作り、`content:sync` が記事と制作物を入れる。記事は Markdown が原本なので、古い DB から移すものは来場者数くらいしかない。
+4. Vercel の Settings → Functions で、関数の地域を Render と同じ地域（Singapore なら `sin1`）にする。
+5. GitHub のリポジトリの Settings → Secrets and variables → Actions → Variables に `KEEP_AWAKE_URL`（`https://<サービス名>.onrender.com/up`）を入れる。Actions の画面から Keep awake を手で一度走らせて、200 が返ることを確かめる。
+6. Render の古い Postgres は消してよい。
+
+GitHub は、リポジトリに 60 日間コミットが無いと定期実行のワークフローを止める。止まったら Actions の画面から有効にし直す。

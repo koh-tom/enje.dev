@@ -19,7 +19,7 @@
 | Frontend | Next.js 16 (App Router) / React 19 / TypeScript / Tailwind CSS v4 / Biome / Vitest / Playwright |
 | Backend | Ruby 3.4 / Rails 8.1 (API モード) / PostgreSQL / Alba / kramdown + rouge |
 | ツール | Bun / Turborepo / husky + commitlint / GitHub Actions |
-| ホスティング | Vercel (frontend) / Render (backend, PostgreSQL) |
+| ホスティング | Vercel (frontend) / Render (backend) / Neon (PostgreSQL)。すべて無料プラン |
 
 ## セットアップ
 

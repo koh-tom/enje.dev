@@ -41,8 +41,9 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # 1 台の Puma で動かすので、キャッシュ（レート制限のカウンタ）はプロセスのメモリに置く。
+  # DB に置くと、使っていない間も Neon の計算時間を消費して止まれなくなる
+  config.cache_store = :memory_store, { size: 32.megabytes }
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
   config.active_job.queue_adapter = :solid_queue

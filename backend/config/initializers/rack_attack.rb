@@ -1,4 +1,4 @@
-# レート制限。カウンタは Rails.cache（本番は Solid Cache）に置く
+# レート制限。カウンタは Rails.cache（本番はプロセスのメモリ）に置く
 #
 # 本番の API は Next.js のサーバーから呼ばれるため、req.ip は Vercel の IP になる。
 # Next.js は FRONTEND_API_SECRET を X-Frontend-Secret に入れ、利用者の IP を X-Client-IP で渡す。

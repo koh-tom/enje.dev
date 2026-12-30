@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/api/visits/route";
+import { ApiError } from "@/lib/api";
 
 const { getVisits, countVisit } = vi.hoisted(() => ({
   getVisits: vi.fn(),
@@ -8,7 +9,11 @@ const { getVisits, countVisit } = vi.hoisted(() => ({
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "198.51.100.1" }),
 }));
-vi.mock("@/lib/api", () => ({ getVisits, countVisit }));
+vi.mock("@/lib/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api")>()),
+  getVisits,
+  countVisit,
+}));
 
 const summary = { total: 10, today: 2, yesterday: 3 };
 
@@ -70,5 +75,14 @@ describe("/api/visits", () => {
     const response = await POST(visit({ "sec-fetch-site": "cross-site" }));
     expect(response.status).toBe(200);
     expect(countVisit).not.toHaveBeenCalled();
+  });
+
+  it("Rails に秘密を断られたら 503 にし、設定を確かめるようログに出す", async () => {
+    countVisit.mockRejectedValue(new ApiError(403, "forbidden", "x"));
+    const response = await POST(visit());
+    expect(response.status).toBe(503);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining("FRONTEND_API_SECRET"),
+    );
   });
 });

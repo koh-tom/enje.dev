@@ -8,6 +8,12 @@ namespace :content do
     abort e.message
   end
 
+  desc "frontend の ISR キャッシュを破棄して、同期した中身をすぐ出させる"
+  task revalidate: :environment do
+    # 失敗してもデプロイは止めない（frontend は次の ISR で追いつく）
+    puts Revalidator.new(Revalidator::ALL_TAGS).call ? "revalidate: OK" : "revalidate: 失敗（次の ISR で追いつく）"
+  end
+
   desc "content/ の Markdown を検証する（CI 用）"
   task lint: :environment do
     errors = ContentSync.new.lint

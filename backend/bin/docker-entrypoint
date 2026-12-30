@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-# サーバー起動時にスキーマを整え、content/ の Markdown を反映する
+# サーバー起動時にスキーマを整え、content/ の Markdown を反映して、frontend に作り直しを頼む
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
   ./bin/rails db:prepare
-  ./bin/rails content:sync
+  ./bin/rails content:sync content:revalidate
 fi
 
 exec "${@}"

@@ -148,7 +148,11 @@ export const achievements: Achievement[] = [
     category: "award",
   },
   { date: "2026.11", title: "技術書典21 出展", category: "writing" },
-  { date: "2026", title: "IEEE ICCE 2027 論文採択", category: "publication" },
+  {
+    date: "2026.11",
+    title: "IEEE ICCE 2027 論文採択",
+    category: "publication",
+  },
   { date: "2026.09", title: "RECONF研究会 若手講演賞", category: "award" },
   { date: "2026.08", title: "HeiChips 2026 参加", category: "program" },
   {

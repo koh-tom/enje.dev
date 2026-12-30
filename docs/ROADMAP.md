@@ -166,7 +166,7 @@ GIT_AUTHOR_DATE="$d" GIT_COMMITTER_DATE="$d" git commit -m "chore: 空ファイ�
 
 - 中身: `backend/content/` に記事とプロジェクトを書く（現在は下書きのサンプルが 1 件ずつ）。`frontend/src/content/profile.ts` `gallery.ts` の文章と写真を実物に差し替える。
 - 画像: プロフィールとアイコンはドット絵（`public/images/enje-pixel.png`）にした。使っていない `enje.png` `prof.png` `enje_yoko.jpg` を消すか決める。ギャラリーの SVG プレースホルダーを写真に置き換える。
-- 本番 backend: Render の API（`API_URL`）が 2026-12 初めから応答しない。無料の Postgres の期限切れを疑う。Render のダッシュボードで backend と DB を確かめ、DB は新スキーマで `db:prepare` から作り直す。止まっている間も frontend はデプロイでき、トップと制作物一覧はキャッシュから出る。
+- 本番 DB: Render の無料 Postgres は 30 日で期限が切れ、2026-12 初めから API が応答しない。Neon の無料プランに移す（手順は `docs/ARCHITECTURE.md` の「Neon への移し方」）。地域を Render と揃え、Vercel の関数の地域も合わせ、GitHub の Variables に `KEEP_AWAKE_URL` を入れる。
 - 環境変数: Vercel と Render に `FRONTEND_API_SECRET` を入れる（`REVALIDATE_SECRET` とは別の値。`docs/ARCHITECTURE.md`）。
 - アクセス解析: Vercel のダッシュボードで、プロジェクトの Analytics を有効にする。
 - 計測: 手元のビルド（モック API）で Lighthouse は性能・アクセシビリティ・SEO が 100、ベストプラクティスが 96（Vercel 以外で解析スクリプトが 404 になっていた分は直した）。axe の検査は E2E に入れた。本番 URL での計測は backend が戻ってから。

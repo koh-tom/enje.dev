@@ -55,8 +55,5 @@ USER rails:rails
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
-# Solid Queue を Puma 内で動かす（単一サービス構成）
-ENV SOLID_QUEUE_IN_PUMA="1"
-
 EXPOSE 3000
 CMD ["./bin/rails", "server"]

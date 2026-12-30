@@ -45,8 +45,8 @@ Rails.application.configure do
   # DB に置くと、使っていない間も Neon の計算時間を消費して止まれなくなる
   config.cache_store = :memory_store, { size: 32.megabytes }
 
-  # Replace the default in-process and non-durable queuing backend for Active Job.
-  config.active_job.queue_adapter = :solid_queue
+  # ジョブの仕組みは持たない（DB を見張り続けると Neon が止まれず無料枠を使い切るため）。
+  # 非同期の処理が要るときは、DB を常に見張らない方法を選ぶ
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

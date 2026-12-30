@@ -43,7 +43,7 @@ Rails.application.configure do
 
   # 1 台の Puma で動かすので、キャッシュ（レート制限のカウンタ）はプロセスのメモリに置く。
   # DB に置くと、使っていない間も Neon の計算時間を消費して止まれなくなる
-  config.cache_store = :memory_store, { size: 32.megabytes }
+  config.cache_store = :memory_store, { size: 32 * 1024 * 1024 }
 
   # ジョブの仕組みは持たない（DB を見張り続けると Neon が止まれず無料枠を使い切るため）。
   # 非同期の処理が要るときは、DB を常に見張らない方法を選ぶ

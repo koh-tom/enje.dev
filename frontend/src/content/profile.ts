@@ -122,7 +122,35 @@ export type Achievement = {
 
 /** date は "YYYY.MM"（月が分からなければ "YYYY"）。表示時に古い順へ並べ替える */
 export const achievements: Achievement[] = [
+  {
+    date: "2026.12",
+    title: "RECONF研究会 研究発表（DesignGaia 2026）",
+    category: "presentation",
+  },
+  {
+    date: "2026.12",
+    title: "DesignGaia 2026 優秀ポスター賞",
+    category: "award",
+  },
+  {
+    date: "2026.12",
+    title: "Global Cybersecurity Camp 日本代表参加者選考通過",
+    category: "program",
+  },
+  {
+    date: "2026.11",
+    title: "TY Workshop 2026 韓国現地発表",
+    category: "presentation",
+  },
+  {
+    date: "2026.11",
+    title: "TY Workshop 2026 Best Paper Award (Poster)",
+    category: "award",
+  },
+  { date: "2026.11", title: "技術書典21 出展", category: "writing" },
+  { date: "2026", title: "IEEE ICCE 2027 論文採択", category: "publication" },
   { date: "2026.09", title: "RECONF研究会 若手講演賞", category: "award" },
+  { date: "2026.08", title: "HeiChips 2026 参加", category: "program" },
   {
     date: "2026.08",
     title: "セキュリティキャンプネクスト修了",

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ApiError, countVisit, getVisits } from "@/lib/api";
+import { countVisit, getVisits, logApiFailure } from "@/lib/api";
 import { clientIp } from "@/lib/client-ip";
 import { SITE } from "@/lib/seo";
 import { isLikelyBot, isSameOriginRequest } from "@/lib/visit-guard";
@@ -14,14 +14,7 @@ import { isLikelyBot, isSameOriginRequest } from "@/lib/visit-guard";
 const noStore = { "cache-control": "no-store" };
 
 function unavailable(error: unknown) {
-  if (error instanceof ApiError && error.code === "forbidden") {
-    // Rails が frontend の秘密を受け付けなかった。利用者ではなく設定の問題
-    console.error(
-      "来場者数の加算を Rails に断られました。FRONTEND_API_SECRET が backend と合っているか確かめてください",
-    );
-  } else {
-    console.error(error);
-  }
+  logApiFailure("来場者数の取得か加算", error);
   return NextResponse.json(
     { error: { code: "unavailable", message: "来場者数を取得できません" } },
     { status: 503, headers: noStore },

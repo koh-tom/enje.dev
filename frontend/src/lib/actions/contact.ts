@@ -4,6 +4,7 @@ import {
   ApiError,
   type ContactInput,
   contactInputSchema,
+  logApiFailure,
   sendContact,
 } from "@/lib/api";
 import { clientIp } from "@/lib/client-ip";
@@ -49,16 +50,12 @@ export async function submitContact(
     await sendContact(parsed.data, { clientIp: await clientIp() });
     return { status: "sent" };
   } catch (error) {
-    if (error instanceof ApiError && error.code === "forbidden") {
-      // Rails が frontend の秘密を受け付けなかった。利用者ではなく設定の問題なので、ログで気づけるようにする
-      console.error(
-        "お問い合わせを Rails に断られました。FRONTEND_API_SECRET が backend と合っているか確かめてください",
-      );
-    } else if (
+    // 送信回数の制限と受付停止は想定どおりなのでログに出さない
+    if (
       !(error instanceof ApiError) ||
       !["rate_limited", "unavailable"].includes(error.code)
     ) {
-      console.error(error);
+      logApiFailure("お問い合わせ", error);
     }
     const message =
       error instanceof ApiError && error.code === "rate_limited"

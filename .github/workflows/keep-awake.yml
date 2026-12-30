@@ -1,0 +1,22 @@
+# Render の無料プランは 15 分アクセスが無いと眠り、起きるのに 30〜60 秒かかる。
+# 14 分おきにヘルスチェックを叩いて起こしておく。/up は DB に触れないので Neon は眠れる。
+# 叩く先はリポジトリの Variables の KEEP_AWAKE_URL（例: https://<サービス名>.onrender.com/up）。未設定なら何もしない。
+name: Keep awake
+
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.KEEP_AWAKE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping
+        env:
+          URL: ${{ vars.KEEP_AWAKE_URL }}
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 -o /dev/null -w '%{http_code} %{time_total}s\n' "$URL"

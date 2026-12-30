@@ -12,14 +12,22 @@ module Api
 
         contact = Contact.new(contact_params)
         if contact.valid?
-          ContactMailer.with(contact: contact.to_h).notify.deliver_later
-          head :accepted
+          deliver(contact)
         else
           render_error(:invalid, "入力内容に誤りがあります", status: :unprocessable_content, details: contact.errors.to_hash)
         end
       end
 
       private
+
+      # ジョブの仕組みを持たないので、その場で送る。届かなかったことは送り主に返す
+      def deliver(contact)
+        ContactMailer.with(contact: contact.to_h).notify.deliver_now
+        head :accepted
+      rescue StandardError => e
+        Rails.logger.error("お問い合わせのメールを送れなかった: #{e.class}")
+        render_error(:delivery_failed, "送信できませんでした。時間をおいてもう一度お試しください", status: :bad_gateway)
+      end
 
       def contact_params
         params.expect(contact: %i[name email subject message website])

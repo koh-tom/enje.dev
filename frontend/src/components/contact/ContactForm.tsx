@@ -112,6 +112,12 @@ export function ContactForm() {
       >
         {pending ? "送信中…" : "送信する"}
       </Button>
+      {/* サーバーが眠っていると起動に時間がかかるので、待てば届くことを伝える */}
+      <p role="status" className="text-sm text-ink-soft">
+        {pending
+          ? "サーバーの起動に 1 分ほどかかることがあります。このままお待ちください。"
+          : ""}
+      </p>
     </form>
   );
 }

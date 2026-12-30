@@ -23,7 +23,7 @@
 
 ## セットアップ
 
-前提: Bun 1.3 以上、Ruby（`backend/.ruby-version` 参照）、Docker。
+前提: Bun 1.3 以上、Ruby（`backend/.ruby-version` と完全に一致する版。mise などで入れる）、Docker か Podman。
 
 ```bash
 bun install                      # JS 依存関係
@@ -47,7 +47,7 @@ Frontend 単体:
 
 ```bash
 cd frontend
-bun run test:e2e      # Playwright（初回は bunx playwright install chromium）
+bun run test:e2e      # Playwright。スモーク・フォーム・axe のアクセシビリティ検査（初回は bunx playwright install chromium）
 bun run check:design  # 禁止クラスの検出（docs/DESIGN.md）
 bun run mock:api      # Rails なしで動かすモック API
 ```

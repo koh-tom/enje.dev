@@ -86,21 +86,31 @@ export const skills: Skill[] = [
 
 export type AchievementCategory =
   | "award"
-  | "certification"
-  | "talk"
   | "publication"
-  | "competition"
-  | "staff"
-  | "other";
+  | "presentation"
+  | "program"
+  | "experience"
+  | "development"
+  | "writing"
+  | "community"
+  | "education"
+  | "qualification";
 
-export const achievementLabels: Record<AchievementCategory, string> = {
-  award: "受賞",
-  certification: "資格",
-  talk: "登壇",
-  publication: "執筆",
-  competition: "競技",
-  staff: "スタッフ",
-  other: "その他",
+/** 分類の表示名。en は英語の見出し、ja は表のタグに出す名前 */
+export const achievementLabels: Record<
+  AchievementCategory,
+  { en: string; ja: string }
+> = {
+  award: { en: "Awards", ja: "受賞" },
+  publication: { en: "Publications", ja: "論文採択" },
+  presentation: { en: "Presentations", ja: "研究発表・登壇" },
+  program: { en: "Selected Programs", ja: "選抜型プログラム" },
+  experience: { en: "Experience", ja: "インターン・実務" },
+  development: { en: "Development", ja: "開発" },
+  writing: { en: "Writing", ja: "技術記事・執筆" },
+  community: { en: "Community", ja: "コミュニティ・運営" },
+  education: { en: "Education", ja: "学歴" },
+  qualification: { en: "Qualifications", ja: "資格" },
 };
 
 export type Achievement = {
@@ -110,43 +120,43 @@ export type Achievement = {
   description?: string;
 };
 
-/** date は "YYYY.MM"。表示時に古い順へ並べ替える */
+/** date は "YYYY.MM"（月が分からなければ "YYYY"）。表示時に古い順へ並べ替える */
 export const achievements: Achievement[] = [
   { date: "2026.09", title: "RECONF研究会 若手講演賞", category: "award" },
   {
     date: "2026.08",
     title: "セキュリティキャンプネクスト修了",
-    category: "other",
+    category: "program",
   },
-  { date: "2026.04", title: "大学院博士前期課程進学", category: "other" },
+  { date: "2026.04", title: "大学院博士前期課程進学", category: "education" },
   {
     date: "2026.06",
     title: "HEART 2026 WIP採択・ドイツ国際会議発表",
-    category: "talk",
+    category: "publication",
     description: "WIP論文が採択、ドイツにて国際会議発表",
   },
   {
     date: "2026.05",
     title: "2026 SECHACK 世界観駆動",
-    category: "other",
+    category: "program",
     description: "世界観駆動プロジェクトに参加",
   },
   {
     date: "2026.04",
     title: "セキュリティ・キャンプコネクト2026 OSクラス参加",
-    category: "other",
+    category: "program",
     description: "OSクラスに参加",
   },
   {
     date: "2025.12",
     title: "Qiita アドベントカレンダー 2025 1人完走",
-    category: "publication",
+    category: "writing",
     description: "25日間のアドベントカレンダーを1人で完走",
   },
   {
     date: "2025.11",
     title: "CODE BLUE 2025 学生スタッフ参加",
-    category: "staff",
+    category: "community",
     description: "学生スタッフとして参加",
   },
   {
@@ -156,7 +166,7 @@ export const achievements: Achievement[] = [
     description:
       "An emulator of path planning algorithms to evaluate pipelined FPGA accelerator architectures",
   },
-  { date: "2022.08", title: "TOEIC 930点", category: "certification" },
+  { date: "2022.08", title: "TOEIC 930点", category: "qualification" },
 ];
 
 export type Tool = { title: string; items: string[] };

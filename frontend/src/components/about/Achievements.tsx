@@ -22,7 +22,7 @@ export function Achievements() {
             )}
           </div>
           <Tag className="justify-self-start">
-            {achievementLabels[item.category]}
+            {achievementLabels[item.category].ja}
           </Tag>
         </li>
       ))}

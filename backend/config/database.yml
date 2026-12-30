@@ -16,3 +16,7 @@ test:
 production:
   <<: *default
   url: <%= ENV["DATABASE_URL"] %>
+  # Neon は 5 分クエリが無いと止まり、残っていた接続を切る。切られた接続を掴まないよう、
+  # 使っていない接続は 1 分で自分から手放す（既定の 5 分だと Neon と同時になる）
+  idle_timeout: 60
+  reaping_frequency: 30
